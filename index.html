@@ -351,6 +351,7 @@ function openCardByIndex(idx, scroll) {
 
 function speak(idx) {
   if (!scripts[idx]) return;
+  if (utter) { utter.onend = null; utter.onerror = null; }
   synth.cancel();
   clearInterval(progressInterval);
   currentIdx = idx;
@@ -368,7 +369,7 @@ function speak(idx) {
   const start = () => {
     if (started) return;
     started = true;
-    if (currentIdx !== idx || !isPlaying) return;
+    if (utter !== myUtter || currentIdx !== idx || !isPlaying) return;
     const v = getBestVoice();
     if (v) myUtter.voice = v;
     synth.speak(myUtter);
@@ -382,6 +383,7 @@ function speak(idx) {
   }
 
   myUtter.onend = () => {
+    if (utter !== myUtter) return;
     if (currentIdx !== idx || !isPlaying) return;
     clearInterval(progressInterval);
     if (continuous) {
@@ -393,6 +395,7 @@ function speak(idx) {
     }
   };
   myUtter.onerror = () => {
+    if (utter !== myUtter) return;
     if (currentIdx !== idx) return;
     if (continuous) { advancePlaylist(); }
     else { stopAll(true); }
@@ -401,6 +404,7 @@ function speak(idx) {
 
 function stopAll(reset) {
   if (reset === undefined) reset = true;
+  if (utter) { utter.onend = null; utter.onerror = null; utter = null; }
   synth.cancel();
   clearInterval(progressInterval);
   isPlaying = false;
