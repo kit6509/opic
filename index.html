@@ -418,14 +418,14 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <h2>⚙️ AI 설정 (Gemini API)</h2>
       <button class="icon-x" id="aiHeaderClose" aria-label="닫기">✕</button>
     </div>
-    <p class="ai-desc">본인 Gemini API 키를 넣으면 <b>🤖 Gemini AI 정밀 평가</b>로 녹음된 음성과 발화를 분석해 점수·예상 OPIc 등급·피드백을 제공합니다. AI 채점을 하려면 Gemini API 키가 필요합니다.</p>
+    <p class="ai-desc">본인 Gemini API 키를 넣으면 <b>🤖 Gemini AI 정밀 평가</b>(점수·예상 OPIc 등급·피드백)와 <b>✨ 한국어 자동 번역</b>(영어 스크립트를 저장할 때 한국어 해석 자동 생성)을 쓸 수 있어요. 두 기능 모두 Gemini API 키가 필요합니다.</p>
     <div class="ai-status off" id="aiStatus"></div>
     <div class="form-field">
       <label>Gemini API 키</label>
       <input type="password" id="aiKeyInput" placeholder="AIza..." autocomplete="off" spellcheck="false">
     </div>
     <a class="ai-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🔑 Google AI Studio에서 무료 API 키 발급받기</a>
-    <p class="ai-note">키는 이 기기 브라우저의 localStorage('opic_gemini_key')에만 저장되며 앱 코드·서버에는 저장되지 않습니다. AI 평가를 실행할 때만 Google Gemini API로 함께 전송됩니다.</p>
+    <p class="ai-note">키는 이 기기 브라우저의 localStorage('opic_gemini_key')에만 저장되며 앱 코드·서버에는 저장되지 않습니다. AI 평가·자동 번역을 실행할 때만 Google Gemini API로 함께 전송됩니다.</p>
     <div class="ai-btn-row">
       <button class="modal-cancel" id="aiDeleteBtn">🗑 키 삭제</button>
       <button class="modal-save" id="aiSaveBtn">저장</button>
@@ -1073,6 +1073,7 @@ function geminiErrorMessage(res, data) {
   if (/API key|API_KEY/i.test(msg)) msg = 'Gemini API 키가 올바르지 않아요. ⚙️ AI 설정에서 키를 확인해 주세요.';
   else if (res.status === 403) msg = 'Gemini API 키 권한 오류(403)예요. 키를 확인해 주세요.';
   else if (res.status === 429) msg = 'Gemini API 무료 사용량 한도를 초과했어요. 잠시 후 다시 시도해 주세요.';
+  else if (res.status >= 500) msg = 'Gemini 서버 오류(HTTP ' + res.status + ')예요. 잠시 후 다시 시도해 주세요.';
   else if (!msg) msg = 'Gemini API 오류 (HTTP ' + res.status + ')';
   return msg;
 }
@@ -1852,10 +1853,10 @@ function refreshAiStatus() {
   if (!st) return;
   if (k) {
     st.className = 'ai-status on';
-    st.textContent = '✅ API 키 저장됨 (' + maskKey(k) + ') — Gemini AI 평가를 사용할 수 있어요.';
+    st.textContent = '✅ API 키 저장됨 (' + maskKey(k) + ') — AI 평가·자동 번역을 사용할 수 있어요.';
   } else {
     st.className = 'ai-status off';
-    st.textContent = '🔑 API 키 없음 — AI 평가를 하려면 Gemini API 키를 입력해 주세요.';
+    st.textContent = '🔑 API 키 없음 — AI 평가·자동 번역을 하려면 Gemini API 키를 입력해 주세요.';
   }
 }
 function openAiModal() {
@@ -1875,7 +1876,7 @@ function saveAiKey() {
   refreshAiStatus();
   refreshExamModeChip();
   hideTransNotice();
-  showToast('🔑 Gemini 키 저장 완료 · AI 정밀 평가 모드');
+  showToast('🔑 Gemini 키 저장 완료 · AI 평가·자동 번역 사용 가능');
   closeAiModal();
   // 스크립트 모달이 열려 있고 한국어가 비었으면 이어서 자동 번역
   const sm = document.getElementById('modal');
