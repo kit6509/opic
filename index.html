@@ -147,6 +147,29 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 .form-field input,.form-field textarea{width:100%;background:var(--bg3);border:1px solid var(--bg4);border-radius:var(--radius-sm);color:var(--txt);font-size:14px;padding:10px 12px;outline:none;font-family:inherit}
 .form-field input:focus,.form-field textarea:focus{border-color:var(--accent)}
 .form-field textarea{min-height:110px;resize:vertical;line-height:1.6}
+.ko-field-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ko-field-head label{margin-bottom:0}
+.trans-btn{min-height:32px;padding:6px 11px;border-radius:999px;border:1px solid var(--accent);background:rgba(108,99,255,.14);color:var(--accent2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.trans-btn:active{transform:scale(.96)}
+.trans-btn:disabled{opacity:.55;cursor:default}
+.trans-status{font-size:11.5px;line-height:1.55;color:var(--txt3);margin-top:6px;word-break:keep-all}
+.trans-status:empty{display:none}
+.trans-status.warn{color:var(--amber)}
+.trans-status.err{color:#fca5a5}
+.trans-status.ok{color:#86efac}
+.trans-link{background:none;border:none;padding:0;font:inherit;color:var(--accent2);text-decoration:underline;cursor:pointer}
+.modal-save:disabled,.modal-cancel:disabled{opacity:.6;cursor:default}
+.ko-empty-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg3);border:1px dashed var(--bg4);border-left-color:var(--bg4);border-radius:var(--radius-sm);padding:10px 12px}
+.ko-empty-txt{font-size:12.5px;color:var(--txt3);line-height:1.5;word-break:keep-all}
+.ko-gen-btn{min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid var(--accent);background:rgba(108,99,255,.14);color:var(--accent2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.ko-gen-btn:active{transform:scale(.96)}
+.ko-gen-btn:disabled{opacity:.55;cursor:default}
+.notice-wrap{max-width:760px;margin:0 auto;padding:0 12px}
+.trans-notice{display:none;align-items:flex-start;gap:8px;margin-top:8px;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.45);border-radius:var(--radius);padding:10px 12px;font-size:12.5px;line-height:1.55;color:var(--txt)}
+.trans-notice.show{display:flex}
+.trans-notice-txt{flex:1;word-break:keep-all}
+.trans-notice-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.trans-notice-actions .mini-btn{min-height:32px;padding:5px 10px;font-size:12px}
 .modal-btns{display:flex;gap:8px;margin-top:6px}
 .modal-save{flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer}
 .modal-cancel{flex:1;padding:12px;background:var(--bg4);color:var(--txt2);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer}
@@ -306,6 +329,16 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 </div>
 <div class="count-bar" id="countBar"></div>
 
+<div class="notice-wrap">
+  <div class="trans-notice" id="transNotice">
+    <div class="trans-notice-txt">✨ <b>한국어 번역이 아직 없어요.</b> ⚙️ AI 설정에서 Gemini 키를 넣은 뒤 카드의 <b>✨ AI 번역 생성</b>을 누르면 한국어를 채울 수 있어요.</div>
+    <div class="trans-notice-actions">
+      <button class="mini-btn accent" id="transNoticeAi">⚙️ AI 설정</button>
+      <button class="icon-x" id="transNoticeClose" aria-label="닫기">✕</button>
+    </div>
+  </div>
+</div>
+
 <div class="grid" id="grid"></div>
 
 <!-- Modal -->
@@ -321,8 +354,12 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <textarea id="fText" placeholder="영어 스크립트를 입력하세요..."></textarea>
     </div>
     <div class="form-field">
-      <label>한국어 해석 <span class="opt">(선택)</span></label>
-      <textarea id="fKo" placeholder="한국어 해석을 입력하세요..."></textarea>
+      <div class="ko-field-head">
+        <label for="fKo">한국어 해석 <span class="opt">(선택 · 비워두면 자동 번역)</span></label>
+        <button type="button" class="trans-btn" id="fKoTranslateBtn">✨ 자동 번역</button>
+      </div>
+      <textarea id="fKo" placeholder="비워두면 저장할 때 AI가 자동 번역해요. 직접 쓰고 싶으면 여기에 입력하세요."></textarea>
+      <div class="trans-status" id="fKoStatus"></div>
     </div>
     <div class="modal-btns">
       <button class="modal-cancel" id="modalCancel">취소</button>
@@ -698,9 +735,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v11';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v11';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v11';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v12';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v12';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v12';
 }
 
 // Render
@@ -749,7 +786,7 @@ function renderCards() {
           <div class="blk-label">🇰🇷 한국어 해석</div>
           ${hasKo
             ? `<p class="script-text ko-text">${escHtml(s.ko)}</p><div class="mask-box">🙈 한국어 해석 가려짐<br>👁️ 살짝 보기로 확인</div>`
-            : `<p class="script-text ko-text empty">한국어 해석이 아직 없어요. ✏️ 수정에서 추가할 수 있어요.</p>`}
+            : `<div class="ko-empty-box"><span class="ko-empty-txt">한국어 해석이 아직 없어요.<br>AI로 바로 만들 수 있어요.</span><button class="ko-gen-btn" onclick="generateKoForCard(event,${i})">✨ AI 번역 생성</button></div>`}
         </div>
         <div class="player">
           <button class="play-pause-btn" onclick="handlePlayPause(event,${i})">▶</button>
@@ -948,6 +985,8 @@ function openAdd() {
   document.getElementById('fTitle').value = '';
   document.getElementById('fText').value = '';
   document.getElementById('fKo').value = '';
+  setSaveBtnBusy(false);
+  refreshKoStatus();
   modal.classList.remove('hidden');
 }
 function openEdit(e, i) {
@@ -957,34 +996,15 @@ function openEdit(e, i) {
   document.getElementById('fTitle').value = scripts[i].title;
   document.getElementById('fText').value = scripts[i].text;
   document.getElementById('fKo').value = scripts[i].ko || '';
+  setSaveBtnBusy(false);
+  refreshKoStatus();
   modal.classList.remove('hidden');
 }
 function closeModal() { modal.classList.add('hidden'); }
 document.getElementById('openAddBtn').addEventListener('click', openAdd);
 document.getElementById('modalCancel').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-document.getElementById('modalSave').addEventListener('click', () => {
-  const t = document.getElementById('fTitle').value.trim();
-  const txt = document.getElementById('fText').value.trim();
-  const ko = document.getElementById('fKo').value.trim();
-  if (!t || !txt) { showToast('제목과 영어 스크립트를 모두 입력해주세요'); return; }
-  if (editingIdx >= 0) {
-    const oldTitle = scripts[editingIdx].title;
-    if (oldTitle !== t) {
-      if (memorized.has(oldTitle)) { memorized.delete(oldTitle); memorized.add(t); saveMem(); }
-      if (openTitles.has(oldTitle)) { openTitles.delete(oldTitle); openTitles.add(t); }
-      if (peekTitles.has(oldTitle)) { peekTitles.delete(oldTitle); peekTitles.add(t); }
-    }
-    scripts[editingIdx] = { title: t, text: txt, ko };
-    showToast('수정 완료!');
-  } else {
-    scripts.push({ title: t, text: txt, ko });
-    showToast('추가 완료!');
-  }
-  saveScripts();
-  closeModal();
-  renderCards();
-});
+document.getElementById('modalSave').addEventListener('click', saveScriptEntry);
 
 function deleteScript(e, i) {
   e.stopPropagation();
@@ -1000,6 +1020,219 @@ function deleteScript(e, i) {
   renderCards();
   showToast('삭제됐어요');
 }
+
+// ================= AUTO TRANSLATION (Gemini) =================
+let modalSaving = false;
+
+function setSaveBtnBusy(on, label) {
+  modalSaving = !!on;
+  const b = document.getElementById('modalSave');
+  if (!b) return;
+  b.disabled = !!on;
+  b.textContent = label || '저장';
+}
+
+function setKoStatus(html, cls) {
+  const el = document.getElementById('fKoStatus');
+  if (!el) return;
+  el.className = 'trans-status' + (cls ? ' ' + cls : '');
+  el.innerHTML = html || '';
+}
+
+function refreshKoStatus() {
+  if (getGeminiKey()) {
+    setKoStatus('✨ 한국어 칸을 비워두고 저장하면 저장할 때 AI가 자동으로 번역해요.', '');
+  } else {
+    setKoStatus('🔑 Gemini API 키가 없어요. <button type="button" class="trans-link" onclick="openAiModal()">⚙️ AI 설정</button>에서 키를 넣으면 비워둔 한국어를 자동으로 번역해요.', 'warn');
+  }
+}
+
+function showTransNotice() {
+  const n = document.getElementById('transNotice');
+  if (n) n.classList.add('show');
+}
+function hideTransNotice() {
+  const n = document.getElementById('transNotice');
+  if (n) n.classList.remove('show');
+}
+
+// 번역문 앞뒤에 붙는 따옴표·머리말·마크다운을 걷어낸다
+function cleanTranslated(s) {
+  let t = String(s == null ? '' : s).trim();
+  t = t.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '').trim();
+  t = t.replace(/^(한국어|Korean)\s*(해석|번역|translation)?\s*[:：]\s*/i, '').trim();
+  const pairs = [['"', '"'], ['“', '”'], ['\'', '\'']];
+  for (const [a, b] of pairs) {
+    if (t.length > 1 && t.startsWith(a) && t.endsWith(b)) { t = t.slice(1, -1).trim(); break; }
+  }
+  return t;
+}
+
+function geminiErrorMessage(res, data) {
+  let msg = (data && data.error && data.error.message) ? data.error.message : '';
+  if (/API key|API_KEY/i.test(msg)) msg = 'Gemini API 키가 올바르지 않아요. ⚙️ AI 설정에서 키를 확인해 주세요.';
+  else if (res.status === 403) msg = 'Gemini API 키 권한 오류(403)예요. 키를 확인해 주세요.';
+  else if (res.status === 429) msg = 'Gemini API 무료 사용량 한도를 초과했어요. 잠시 후 다시 시도해 주세요.';
+  else if (!msg) msg = 'Gemini API 오류 (HTTP ' + res.status + ')';
+  return msg;
+}
+
+async function callGeminiTranslate(key, englishText) {
+  const prompt = [
+    '너는 한국 OPIc 스터디 앱의 번역가야. 아래 영어 OPIc 답변 스크립트를 학습용 한국어 해석으로 번역해 줘.',
+    '',
+    '번역 규칙:',
+    '1. 말투는 기존 해석과 똑같이 친근한 구어체 존댓말(~요, ~어요, ~예요)로 쓴다.',
+    '2. 질문에 답하는 시작 표현을 자연스럽게 살린다. 예: "Oh, my favorite beach?" → "오, 내가 가장 좋아하는 해변?"',
+    '3. First / Also / Lastly / In my opinion / That is because 같은 연결어는 "첫째" "그리고" "마지막으로" "제 생각에는" "왜냐하면"처럼 자연스럽게 옮긴다.',
+    '4. 직역투 대신 한국어로 읽었을 때 매끄럽게 하고, 문장 수와 길이는 원문과 비슷하게 유지한다.',
+    '5. 인명·지명·브랜드는 널리 쓰는 한국어 표기를 쓰고, 숫자·금액은 그대로 둔다.',
+    '6. "That is all about ~", "Thank you for listening" 같은 마무리 표현도 빠뜨리지 않는다.',
+    '7. 번역문만 출력한다. 설명, 머리말, 따옴표, 마크다운 기호는 쓰지 않는다.',
+    '',
+    '영어 스크립트:',
+    englishText
+  ].join('\n');
+
+  const body = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.4 }
+  };
+
+  let res;
+  try {
+    res = await fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    throw new Error('네트워크 오류로 번역하지 못했어요. 인터넷 연결을 확인해 주세요.');
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error(geminiErrorMessage(res, data));
+  const cand = data && data.candidates && data.candidates[0];
+  const textOut = cand && cand.content && Array.isArray(cand.content.parts)
+    ? cand.content.parts.map(p => p.text || '').join('') : '';
+  if (!textOut) {
+    const reason = data && data.promptFeedback && data.promptFeedback.blockReason;
+    throw new Error(reason ? 'Gemini가 번역을 거부했어요 (' + reason + ')' : 'Gemini 번역 응답이 비어 있어요.');
+  }
+  const ko = cleanTranslated(textOut);
+  if (!ko) throw new Error('번역 결과를 읽지 못했어요.');
+  return ko;
+}
+
+// 모달의 ✨ 자동 번역 (저장 전에 미리 보고 고칠 수 있게)
+async function translateInModal() {
+  const btn = document.getElementById('fKoTranslateBtn');
+  const koEl = document.getElementById('fKo');
+  const txt = document.getElementById('fText').value.trim();
+  if (!txt) { showToast('영어 스크립트를 먼저 입력해 주세요'); return; }
+  const key = getGeminiKey();
+  if (!key) {
+    setKoStatus('🔑 Gemini API 키가 없어요. <button type="button" class="trans-link" onclick="openAiModal()">⚙️ AI 설정</button>에서 키를 넣은 뒤 다시 눌러 주세요.', 'warn');
+    openAiModal();
+    return;
+  }
+  if (koEl.value.trim() && !confirm('한국어 칸을 AI 번역으로 바꿀까요?')) return;
+  if (btn) { btn.disabled = true; btn.textContent = '✨ 번역 중...'; }
+  setKoStatus('✨ AI가 한국어로 번역하는 중이에요...', '');
+  try {
+    koEl.value = await callGeminiTranslate(key, txt);
+    setKoStatus('✅ 번역을 채웠어요. 고쳐 쓴 뒤 저장해도 돼요.', 'ok');
+  } catch (err) {
+    setKoStatus('⚠️ ' + escHtml(err && err.message ? err.message : '번역하지 못했어요.'), 'err');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ 자동 번역'; }
+  }
+}
+
+// 카드의 ✨ AI 번역 생성 (한국어가 빈 기존 카드)
+async function generateKoForCard(e, i) {
+  if (e) e.stopPropagation();
+  const s = scripts[i];
+  if (!s) return;
+  const key = getGeminiKey();
+  if (!key) {
+    showToast('🔑 Gemini API 키를 넣으면 자동 번역을 쓸 수 있어요');
+    openAiModal();
+    return;
+  }
+  const btn = e && e.currentTarget ? e.currentTarget : null;
+  if (btn) { btn.disabled = true; btn.textContent = '✨ 번역 중...'; }
+  try {
+    s.ko = await callGeminiTranslate(key, s.text);
+    saveScripts();
+    openTitles.add(s.title);
+    renderCards();
+    const card = document.querySelector('.card[data-idx="' + i + '"]');
+    if (card) { try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (err) {} }
+    showToast('✨ 한국어 번역을 채웠어요');
+  } catch (err) {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI 번역 생성'; }
+    showToast('번역 실패: ' + (err && err.message ? err.message : '알 수 없는 오류'));
+  }
+}
+
+async function saveScriptEntry() {
+  if (modalSaving) return;
+  const t = document.getElementById('fTitle').value.trim();
+  const txt = document.getElementById('fText').value.trim();
+  let ko = document.getElementById('fKo').value.trim();
+  if (!t || !txt) { showToast('제목과 영어 스크립트를 모두 입력해주세요'); return; }
+
+  const needTranslate = !ko;
+  const key = getGeminiKey();
+  let translated = false;
+  let failMsg = '';
+
+  if (needTranslate && key) {
+    setSaveBtnBusy(true, '✨ 번역 중...');
+    setKoStatus('✨ AI가 한국어로 번역하는 중이에요...', '');
+    try {
+      ko = await callGeminiTranslate(key, txt);
+      translated = true;
+    } catch (err) {
+      failMsg = (err && err.message) ? err.message : '알 수 없는 오류';
+    }
+    setSaveBtnBusy(false);
+  }
+
+  const isEdit = editingIdx >= 0;
+  if (isEdit) {
+    const oldTitle = scripts[editingIdx].title;
+    if (oldTitle !== t) {
+      if (memorized.has(oldTitle)) { memorized.delete(oldTitle); memorized.add(t); saveMem(); }
+      if (openTitles.has(oldTitle)) { openTitles.delete(oldTitle); openTitles.add(t); }
+      if (peekTitles.has(oldTitle)) { peekTitles.delete(oldTitle); peekTitles.add(t); }
+    }
+    scripts[editingIdx] = { title: t, text: txt, ko };
+  } else {
+    scripts.push({ title: t, text: txt, ko });
+  }
+  saveScripts();
+  closeModal();
+  openTitles.add(t);
+  renderCards();
+
+  if (translated) showToast('저장 완료 · ✨ 한국어 번역도 함께 저장했어요');
+  else if (!needTranslate) showToast(isEdit ? '수정 완료!' : '추가 완료!');
+  else if (failMsg) {
+    showTransNotice();
+    showToast('영어만 저장했어요 · 번역 실패: ' + failMsg);
+  } else {
+    showTransNotice();
+    showToast('영어만 저장했어요 · ⚙️ AI 설정에서 키를 넣으면 자동 번역돼요');
+  }
+}
+
+document.getElementById('fKoTranslateBtn').addEventListener('click', translateInModal);
+const transNoticeBtn = document.getElementById('transNoticeAi');
+if (transNoticeBtn) transNoticeBtn.addEventListener('click', openAiModal);
+const transNoticeCloseBtn = document.getElementById('transNoticeClose');
+if (transNoticeCloseBtn) transNoticeCloseBtn.addEventListener('click', hideTransNotice);
 
 // Toast
 let toastTimer;
@@ -1641,8 +1874,17 @@ function saveAiKey() {
   inp.value = '';
   refreshAiStatus();
   refreshExamModeChip();
+  hideTransNotice();
   showToast('🔑 Gemini 키 저장 완료 · AI 정밀 평가 모드');
   closeAiModal();
+  // 스크립트 모달이 열려 있고 한국어가 비었으면 이어서 자동 번역
+  const sm = document.getElementById('modal');
+  const koEl = document.getElementById('fKo');
+  const txtEl = document.getElementById('fText');
+  if (sm && !sm.classList.contains('hidden') && koEl && txtEl) {
+    refreshKoStatus();
+    if (!koEl.value.trim() && txtEl.value.trim()) translateInModal();
+  }
 }
 function deleteAiKey() {
   if (!getGeminiKey()) { showToast('저장된 키가 없어요'); return; }
@@ -1650,6 +1892,8 @@ function deleteAiKey() {
   document.getElementById('aiKeyInput').value = '';
   refreshAiStatus();
   refreshExamModeChip();
+  const sm = document.getElementById('modal');
+  if (sm && !sm.classList.contains('hidden')) refreshKoStatus();
   showToast('🗑 키 삭제 완료 · AI 평가를 하려면 키를 다시 입력해 주세요');
 }
 
