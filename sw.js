@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opic-v9';
+const CACHE_NAME = 'opic-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,22 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-  e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request).catch(() => caches.match('./index.html')))
-  );
+  e.respondWith((async () => {
+    try {
+      const fresh = await fetch(e.request, { cache: 'no-cache' });
+      if (fresh && fresh.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(e.request, fresh.clone());
+      }
+      return fresh;
+    } catch (err) {
+      const cached = await caches.match(e.request);
+      if (cached) return cached;
+      if (e.request.mode === 'navigate') {
+        const fallback = await caches.match('./index.html');
+        if (fallback) return fallback;
+      }
+      throw err;
+    }
+  })());
 });

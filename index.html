@@ -166,7 +166,6 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 .exam-mode-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .mode-chip{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);line-height:1.3}
 .mode-chip.ai{background:rgba(108,99,255,.16);border-color:var(--accent);color:#cfcaff}
-.mode-chip.free{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.45);color:#86efac}
 .mini-btn{min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s}
 .mini-btn:active{transform:scale(.96)}
 .mini-btn:disabled{opacity:.5;cursor:default}
@@ -192,14 +191,6 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 .exam-live-label{font-size:11px;color:var(--txt3);margin-bottom:4px;font-weight:700}
 .exam-live-text{font-size:14px;line-height:1.6;color:#dcdcdc;min-height:22px;word-break:break-word}
 .exam-live-text .interim{color:var(--txt3)}
-.exam-direct{margin-bottom:10px;border:1px solid var(--bg3);border-radius:var(--radius-sm);background:var(--bg2);padding:0 10px}
-.exam-direct summary{padding:10px 2px;font-size:12.5px;color:var(--txt2);font-weight:600;cursor:pointer;list-style:none}
-.exam-direct summary::-webkit-details-marker{display:none}
-.exam-direct summary::before{content:'▸ ';color:var(--txt3)}
-.exam-direct[open] summary::before{content:'▾ '}
-.exam-direct textarea{width:100%;min-height:90px;background:var(--bg3);border:1px solid var(--bg4);border-radius:var(--radius-sm);color:var(--txt);font-size:14px;padding:10px 12px;outline:none;font-family:inherit;line-height:1.6;resize:vertical}
-.exam-direct textarea:focus{border-color:var(--accent)}
-.exam-direct .mini-btn{margin:8px 0 10px}
 .exam-loading{margin:12px 0;padding:14px;text-align:center;font-size:13.5px;color:var(--accent2);background:rgba(108,99,255,.08);border:1px solid rgba(108,99,255,.35);border-radius:var(--radius-sm)}
 .exam-loading.hidden{display:none}
 .ai-cta{border:1px solid var(--accent);border-radius:var(--radius);padding:12px 13px;margin-bottom:12px;background:linear-gradient(135deg,rgba(108,99,255,.18),rgba(154,99,255,.08));box-shadow:0 4px 18px rgba(108,99,255,.18)}
@@ -239,18 +230,6 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 .miss-chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fca5a5;line-height:1.35}
 .eval-error{padding:10px 12px;border-radius:var(--radius-sm);border:1px solid rgba(239,68,68,.5);background:rgba(239,68,68,.1);color:#fca5a5;font-size:12.5px;line-height:1.55;margin-top:12px;word-break:keep-all}
 .eval-note{font-size:11.5px;color:var(--txt3);line-height:1.5;margin-top:8px;word-break:keep-all}
-.script-result{margin-top:14px;border-top:1px solid var(--bg4);padding-top:12px}
-.script-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.script-result-head h4{font-size:12.5px;font-weight:700;color:#93a4c9}
-.hl-legend{display:flex;gap:10px;font-size:11px;color:var(--txt3);margin-bottom:6px;flex-wrap:wrap}
-.hl-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.hl-dot.hit{background:rgba(34,197,94,.55)}
-.hl-dot.miss{background:rgba(245,158,11,.45)}
-.hl-script{font-size:14px;line-height:2;background:var(--en-bg);border-radius:var(--radius-sm);padding:10px 12px;color:var(--txt3);word-break:break-word}
-.hl-script .w{border-radius:4px;padding:2px 1px}
-.hl-script .w.hit{color:#86efac;background:rgba(34,197,94,.16)}
-.hl-script .w.miss{color:#fbbf24;opacity:.72;background:rgba(245,158,11,.06)}
-.hl-script .w.neutral{color:var(--txt3)}
 .ai-desc{font-size:13px;line-height:1.6;color:var(--txt2);margin-bottom:12px;word-break:keep-all}
 .ai-status{font-size:12.5px;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--bg4);background:var(--bg3);margin-bottom:12px;line-height:1.5;word-break:keep-all}
 .ai-status.on{border-color:rgba(34,197,94,.5);color:#86efac;background:rgba(34,197,94,.08)}
@@ -360,12 +339,12 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <button class="icon-x" id="examClose" aria-label="닫기">✕</button>
     </div>
     <div class="exam-mode-row">
-      <span class="mode-chip free" id="examModeChip">⚡ 무료 즉시 채점 모드</span>
+      <span class="mode-chip" id="examModeChip">🔑 Gemini API 키를 먼저 입력해 주세요</span>
       <button class="mini-btn" id="examOpenAiSettings">⚙️ AI 설정</button>
     </div>
     <div class="ai-cta" id="examAiCta">
       <div class="ai-cta-title">🤖 AI 정밀 채점 켜기 <span class="ai-cta-sub">(Gemini API 키 입력)</span></div>
-      <p class="ai-cta-desc">키를 넣으면 녹음된 목소리와 발화를 Gemini AI가 분석해 <b>점수 · 예상 OPIc 등급 · 잘한 점 · 고칠 점 · 빠진 내용</b>을 정밀하게 평가해요. 키 없이도 무료 단어 대조 채점은 바로 쓸 수 있어요.</p>
+      <p class="ai-cta-desc">키를 넣으면 녹음된 목소리와 발화를 Gemini AI가 분석해 <b>점수 · 예상 OPIc 등급 · 잘한 점 · 고칠 점 · 빠진 내용</b>을 정밀하게 평가해요. AI 채점에는 Gemini API 키가 필요해요.</p>
       <div class="ai-cta-row">
         <input type="password" id="examAiKeyInput" placeholder="Gemini API 키 (AIza...)" autocomplete="off" spellcheck="false">
         <button class="mini-btn accent" id="examAiSaveBtn">키 저장 · AI 채점 켜기</button>
@@ -390,11 +369,6 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <div class="exam-live-label">🎧 실시간 인식 (English)</div>
       <div class="exam-live-text" id="examLiveText"></div>
     </div>
-    <details class="exam-direct" id="examDirectDetails">
-      <summary>📝 직접 입력/수정 (마이크가 없거나 음성 인식이 안 될 때)</summary>
-      <textarea id="examDirectInput" placeholder="말한 영어 내용을 여기에 직접 적거나 인식 결과를 수정하세요..."></textarea>
-      <button class="mini-btn accent" id="examDirectGradeBtn">📝 이 텍스트로 채점하기</button>
-    </details>
     <div class="exam-loading hidden" id="examLoading">⏳ 채점 중이에요...</div>
     <div id="examResult"></div>
   </div>
@@ -407,7 +381,7 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <h2>⚙️ AI 설정 (Gemini API)</h2>
       <button class="icon-x" id="aiHeaderClose" aria-label="닫기">✕</button>
     </div>
-    <p class="ai-desc">본인 Gemini API 키를 넣으면 <b>🤖 AI 정밀 평가 모드</b>로 녹음된 음성과 발화를 분석해 점수·예상 OPIc 등급·피드백을 주고, 키가 없으면 <b>⚡ 무료 즉시 채점 모드</b>(단어·핵심어 대조)로 동작합니다.</p>
+    <p class="ai-desc">본인 Gemini API 키를 넣으면 <b>🤖 Gemini AI 정밀 평가</b>로 녹음된 음성과 발화를 분석해 점수·예상 OPIc 등급·피드백을 제공합니다. AI 채점을 하려면 Gemini API 키가 필요합니다.</p>
     <div class="ai-status off" id="aiStatus"></div>
     <div class="form-field">
       <label>Gemini API 키</label>
@@ -724,9 +698,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v10';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v10';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v10';
 }
 
 // Render
@@ -1066,7 +1040,27 @@ if (isIos && !isInApp) {
 
 // Service Worker
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  let swRefreshing = false;
+  const SW_RELOAD_KEY = 'opic_sw_last_reload';
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swRefreshing) return;
+    swRefreshing = true;
+    try {
+      const last = Number(sessionStorage.getItem(SW_RELOAD_KEY) || 0);
+      if (Date.now() - last < 5000) return;
+      sessionStorage.setItem(SW_RELOAD_KEY, String(Date.now()));
+    } catch (e) {}
+    window.location.reload();
+  });
+  let swReg = null;
+  const updateSw = () => { if (swReg) swReg.update().catch(() => {}); };
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    swReg = reg;
+    updateSw();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') updateSw();
+    });
+  }).catch(() => {});
 }
 
 // ================= EXAM & AI EVALUATION =================
@@ -1091,8 +1085,6 @@ let exam = {
   busy: false,
   token: 0
 };
-let examUtter = null;
-
 // --- Gemini key storage (localStorage only, never hardcoded) ---
 function getGeminiKey() {
   try { return (localStorage.getItem(LS_GEMINI_KEY) || '').trim(); } catch (e) { return ''; }
@@ -1109,47 +1101,7 @@ function maskKey(k) {
   return k.slice(0, 5) + '••••' + k.slice(-4);
 }
 
-// --- Free evaluation helpers ---
-const STOP_WORDS = new Set(['a','an','the','and','or','but','so','to','of','in','on','at','for','with','is','are','was','were','be','been','am','i','you','we','they','he','she','it','my','your','our','their','his','her','me','him','them','this','that','these','those','as','by','from','about','like','have','has','had','do','does','did','can','will','would','there','here','when','what','which','who','how','not','no','yes','oh','okay','well']);
-const CONTRACTIONS = {
-  "it's": ["it","is"], "that's": ["that","is"], "there's": ["there","is"], "what's": ["what","is"],
-  "he's": ["he","is"], "she's": ["she","is"], "who's": ["who","is"], "how's": ["how","is"],
-  "let's": ["let","us"], "i'm": ["i","am"], "i've": ["i","have"], "i'll": ["i","will"], "i'd": ["i","would"],
-  "you're": ["you","are"], "we're": ["we","are"], "they're": ["they","are"],
-  "don't": ["do","not"], "doesn't": ["does","not"], "didn't": ["did","not"],
-  "can't": ["can","not"], "couldn't": ["could","not"], "won't": ["will","not"],
-  "wouldn't": ["would","not"], "shouldn't": ["should","not"], "isn't": ["is","not"],
-  "aren't": ["are","not"], "wasn't": ["was","not"], "weren't": ["were","not"],
-  "haven't": ["have","not"], "hasn't": ["has","not"], "hadn't": ["had","not"]
-};
-const NUM_WORDS = {"1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","20":"twenty","30":"thirty","70":"seventy","100":"hundred"};
-
-function baseForm(w) {
-  return String(w).toLowerCase().replace(/[\u2019]/g, "'").replace(/[^a-z0-9']/g, '').replace(/^'+|'+$/g, '');
-}
-function stemWord(w) {
-  if (!w) return w;
-  if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
-  if (w.length > 5 && w.endsWith('ing')) return w.slice(0, -3);
-  if (w.length > 4 && w.endsWith('ed')) return w.slice(0, -2);
-  if (w.length > 4 && w.endsWith('es')) return w.slice(0, -2);
-  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
-  return w;
-}
-function formsOf(raw) {
-  const out = new Set();
-  const b = baseForm(raw);
-  if (!b) return out;
-  out.add(b);
-  out.add(b.replace(/'/g, ''));
-  out.add(stemWord(b));
-  const contr = CONTRACTIONS[b];
-  if (contr) contr.forEach(c => { out.add(c); out.add(stemWord(c)); });
-  if (NUM_WORDS[b]) out.add(NUM_WORDS[b]);
-  for (const k in NUM_WORDS) { if (NUM_WORDS[k] === b) out.add(k); }
-  return out;
-}
-
+// --- Grade helpers ---
 function gradeFromScore(score) {
   if (score >= 90) return 'AL';
   if (score >= 80) return 'IH';
@@ -1166,78 +1118,10 @@ function normGrade(g, score) {
   return gradeFromScore(score);
 }
 
-function computeFreeEval(spokenText, s) {
-  const spokenTokens = String(spokenText || '').toLowerCase().split(/\s+/).map(t => t.trim()).filter(Boolean);
-  const spokenForms = new Set();
-  spokenTokens.forEach(t => formsOf(t).forEach(f => spokenForms.add(f)));
-  const rawTokens = String(s.text || '').split(/\s+/).filter(Boolean);
-  const tokens = [];
-  let totalW = 0, matchedW = 0, totalTokens = 0, matchedTokens = 0;
-  let contentTotal = 0, contentMatched = 0;
-  const missingContent = [];
-  const matchedContent = [];
-  const seenMissing = new Set(), seenMatched = new Set();
-
-  rawTokens.forEach(raw => {
-    const isLetter = /[a-z0-9]/i.test(raw);
-    if (!isLetter) { tokens.push({ raw, neutral: true, matched: false }); return; }
-    const base = baseForm(raw);
-    const forms = formsOf(raw);
-    let matched = false;
-    for (const f of forms) { if (spokenForms.has(f)) { matched = true; break; } }
-    const isStop = STOP_WORDS.has(base) || (base.length <= 1 && !/[0-9]/.test(base));
-    const w = isStop ? 1 : 2;
-    totalW += w; totalTokens++;
-    if (!isStop) contentTotal++;
-    if (matched) {
-      matchedW += w; matchedTokens++;
-      if (!isStop) {
-        contentMatched++;
-        if (!seenMatched.has(base)) { seenMatched.add(base); matchedContent.push(base); }
-      }
-    } else if (!isStop && !seenMissing.has(base)) {
-      seenMissing.add(base); missingContent.push(base);
-    }
-    tokens.push({ raw, neutral: false, matched });
-  });
-
-  let score = totalW > 0 ? Math.round((matchedW / totalW) * 100) : 0;
-  if (spokenTokens.length === 0) score = 0;
-  score = Math.max(0, Math.min(100, score));
-  const grade = gradeFromScore(score);
-
-  const good = [];
-  if (score >= 90) good.push('모범 스크립트를 거의 완벽하게 말했어요! 내용과 표현이 아주 충실해요.');
-  else if (score >= 75) good.push('스크립트의 핵심 내용을 대부분 잘 말했어요.');
-  else if (score >= 55) good.push('주제의 핵심 내용을 절반 이상 말했어요. 빠진 부분만 보충하면 좋아요.');
-  else if (score > 0) good.push('시작을 잘했어요. 정답 스크립트를 다시 들으며 빠진 표현을 익혀 보세요.');
-  else good.push('아직 말한 내용이 거의 인식되지 않았어요. 정답 스크립트를 듣고 따라 말해 보세요.');
-  good.push('말한 단어 ' + matchedTokens + '/' + totalTokens + '개 · 핵심어 ' + contentMatched + '/' + contentTotal + '개 일치');
-  if (matchedContent.length) good.push('잘 말한 핵심 표현: ' + matchedContent.slice(0, 8).join(', '));
-
-  const improve = [];
-  if (missingContent.length) {
-    improve.push('아래 빠진 내용의 핵심 표현을 보충해서 다시 말해 보세요.');
-  } else if (contentTotal > 0) {
-    improve.push('빠진 핵심 표현이 없어요! 이제 억양과 속도를 자연스럽게 다듬어 보세요.');
-  }
-  if (spokenTokens.length < rawTokens.length * 0.5) {
-    improve.push('말한 분량이 정답의 절반 정도예요. 문장을 끝까지 이어서 말하는 연습을 해 보세요.');
-  } else if (missingContent.length) {
-    improve.push('Also, Lastly 같은 연결 표현을 살리면 더 자연스럽게 들려요.');
-  }
-
-  return {
-    score, grade, good, improve, missing: missingContent.slice(0, 10), tokens,
-    matchedTokens, totalTokens, contentMatched, contentTotal,
-    spokenWordCount: spokenTokens.length, scriptWordCount: rawTokens.length
-  };
-}
-
-function renderEvalCard(ev, source) {
+function renderEvalCard(ev) {
   const score = Math.max(0, Math.min(100, Math.round(Number(ev.score) || 0)));
   const grade = normGrade(ev.grade, score);
-  const tag = source === 'ai' ? '🤖 Gemini AI 정밀 평가' : (source === 'fallback' ? '⚡ 무료 대조 채점 (대체)' : '⚡ 무료 즉시 채점');
+  const tag = '🤖 Gemini AI 정밀 평가';
   const good = Array.isArray(ev.good) ? ev.good.filter(Boolean) : [];
   const improve = Array.isArray(ev.improve) ? ev.improve.filter(Boolean) : [];
   const missing = Array.isArray(ev.missing) ? ev.missing.filter(Boolean) : [];
@@ -1259,28 +1143,6 @@ function renderEvalCard(ev, source) {
     (good.length ? '<div class="eval-section good"><h4>✅ 잘한 점</h4><ul>' + good.map(x => '<li>' + escHtml(x) + '</li>').join('') + '</ul></div>' : '') +
     (improve.length ? '<div class="eval-section improve"><h4>🔧 고칠 점</h4><ul>' + improve.map(x => '<li>' + escHtml(x) + '</li>').join('') + '</ul></div>' : '') +
     (missing.length ? '<div class="eval-section missing"><h4>📌 빠진 내용</h4>' + missingHtml + '</div>' : '') +
-  '</div>';
-}
-
-function renderScriptResult(free, sArg) {
-  const s = sArg || scripts[exam.idx];
-  if (!s) return '';
-  let wordsHtml = '';
-  if (free && free.tokens) {
-    wordsHtml = free.tokens.map(t => {
-      if (t.neutral) return '<span class="w neutral">' + escHtml(t.raw) + '</span>';
-      return '<span class="w ' + (t.matched ? 'hit' : 'miss') + '">' + escHtml(t.raw) + '</span>';
-    }).join(' ');
-  } else {
-    wordsHtml = escHtml(s.text);
-  }
-  return '<div class="script-result">' +
-    '<div class="script-result-head">' +
-      '<h4>📜 정답 스크립트</h4>' +
-      '<button class="mini-btn accent" id="examListenBtn">🔊 정답 듣기</button>' +
-    '</div>' +
-    (free ? '<div class="hl-legend"><span><span class="hl-dot hit"></span>말한 부분</span><span><span class="hl-dot miss"></span>빠진 부분</span></div>' : '') +
-    '<div class="hl-script">' + wordsHtml + '</div>' +
   '</div>';
 }
 
@@ -1369,45 +1231,11 @@ function setMicBtn(rec) {
   const b = document.getElementById('examMicBtn');
   if (!b) return;
   b.classList.toggle('recording', !!rec);
-  b.textContent = rec ? '⏹ 녹음 끝 & 채점하기' : '🎤 말하기 시작';
+  b.textContent = rec ? '⏹ 녹음 끝 & AI 채점' : '🎤 말하기 시작';
 }
 function stopStreamTracks(stream) {
   if (!stream) return;
   try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
-}
-function stopExamTTS() {
-  if (examUtter) { examUtter.onend = null; examUtter.onerror = null; examUtter = null; }
-  try { synth.cancel(); } catch (e) {}
-  const b = document.getElementById('examListenBtn');
-  if (b) b.textContent = '🔊 정답 듣기';
-}
-function speakExamScript() {
-  if (examUtter) { stopExamTTS(); return; }
-  const s = scripts[exam.idx];
-  if (!s) return;
-  stopAll(true);
-  const u = new SpeechSynthesisUtterance(s.text);
-  examUtter = u;
-  u.lang = 'en-US';
-  u.rate = speed || 0.8;
-  u.pitch = 1.05;
-  const v = getBestVoice();
-  if (v) u.voice = v;
-  const btn = document.getElementById('examListenBtn');
-  if (btn) btn.textContent = '⏹ 듣기 정지';
-  u.onend = () => {
-    if (examUtter !== u) return;
-    examUtter = null;
-    const b = document.getElementById('examListenBtn');
-    if (b) b.textContent = '🔊 정답 듣기';
-  };
-  u.onerror = () => {
-    if (examUtter !== u) return;
-    examUtter = null;
-    const b = document.getElementById('examListenBtn');
-    if (b) b.textContent = '🔊 정답 듣기';
-  };
-  synth.speak(u);
 }
 
 function refreshExamModeChip() {
@@ -1418,12 +1246,12 @@ function refreshExamModeChip() {
   if (cta) cta.classList.toggle('hidden', hasKey);
   if (hasKey) {
     chip.className = 'mode-chip ai';
-    chip.textContent = '🤖 AI 정밀 평가 모드 (Gemini)';
+    chip.textContent = '🤖 Gemini AI 정밀 평가 준비됨';
     const inp = document.getElementById('examAiKeyInput');
     if (inp) inp.value = '';
   } else {
-    chip.className = 'mode-chip free';
-    chip.textContent = '⚡ 무료 즉시 채점 모드 (AI 키를 넣으면 정밀 채점)';
+    chip.className = 'mode-chip';
+    chip.textContent = '🔑 Gemini API 키를 먼저 입력해 주세요';
   }
 }
 function saveExamAiKey() {
@@ -1434,7 +1262,7 @@ function saveExamAiKey() {
   if (inp) inp.value = '';
   refreshExamModeChip();
   refreshAiStatus();
-  showToast('🤖 AI 정밀 채점 켜짐 · Gemini가 평가해요');
+  showToast('🤖 Gemini AI 정밀 평가를 사용할 수 있어요');
 }
 
 function memorizedIndices() {
@@ -1489,7 +1317,6 @@ function renderExamTopic() {
 function resetExamAttempt() {
   exam.token++;
   stopExamMedia();
-  stopExamTTS();
   exam.finalText = '';
   exam.interimText = '';
   exam.audioBase64 = '';
@@ -1501,16 +1328,10 @@ function resetExamAttempt() {
   if (live) live.classList.add('hidden');
   const liveText = document.getElementById('examLiveText');
   if (liveText) liveText.innerHTML = '';
-  const inp = document.getElementById('examDirectInput');
-  if (inp) inp.value = '';
-  const det = document.getElementById('examDirectDetails');
-  if (det) det.open = false;
   const res = document.getElementById('examResult');
   if (res) res.innerHTML = '';
   const loading = document.getElementById('examLoading');
   if (loading) loading.classList.add('hidden');
-  const gradeBtn = document.getElementById('examDirectGradeBtn');
-  if (gradeBtn) gradeBtn.disabled = false;
   const micBtn = document.getElementById('examMicBtn');
   if (micBtn) micBtn.disabled = false;
   setExamHint('');
@@ -1540,7 +1361,6 @@ function stopExamMedia() {
 function closeExam() {
   exam.token++;
   stopExamMedia();
-  stopExamTTS();
   document.getElementById('examModal').classList.add('hidden');
 }
 
@@ -1557,11 +1377,6 @@ function renderExamLive() {
   el.innerHTML = html;
 }
 
-function syncDirectInput() {
-  const inp = document.getElementById('examDirectInput');
-  if (!inp) return;
-  inp.value = (exam.finalText + ' ' + exam.interimText).trim();
-}
 
 function getSpeechRecognitionCtor() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -1591,20 +1406,19 @@ function startRecognition() {
     }
     exam.interimText = interim;
     renderExamLive();
-    syncDirectInput();
   };
   r.onerror = ev => {
     if (exam.recognition !== r) return;
     const err = ev && ev.error;
     if (err === 'not-allowed' || err === 'service-not-allowed') {
       exam.recognitionDead = true;
-      setExamHint('🎙 마이크·음성 인식 권한이 없어요. 아래 📝 직접 입력/수정 칸에 말한 내용을 적어 주세요.');
+      setExamHint('🎙 마이크·음성 인식 권한이 없어요. 브라우저에서 마이크 권한을 허용한 뒤 다시 시도해 주세요.');
     } else if (err === 'audio-capture') {
       exam.recognitionDead = true;
-      setExamHint('🎙 마이크를 찾을 수 없어요. 아래 📝 직접 입력/수정 칸을 이용해 주세요.');
+      setExamHint('🎙 마이크를 찾을 수 없어요. 마이크를 확인한 뒤 다시 시도해 주세요.');
     } else if (err === 'language-not-supported') {
       exam.recognitionDead = true;
-      setExamHint('이 브라우저는 영어 음성 인식을 지원하지 않아요. 📝 직접 입력/수정 칸을 이용해 주세요.');
+      setExamHint('이 브라우저는 영어 음성 인식을 지원하지 않아요. 녹음은 계속 진행되니 말을 마친 뒤 AI 채점을 눌러 주세요.');
     }
   };
   r.onend = () => {
@@ -1618,7 +1432,13 @@ function startRecognition() {
 
 async function startRecordingFlow() {
   if (exam.busy || exam.recording) return;
-  stopExamTTS();
+  if (!getGeminiKey()) {
+    setExamHint('🔑 AI 채점을 하려면 위 입력칸에서 Gemini API 키를 먼저 저장해 주세요.');
+    showToast('Gemini API 키를 먼저 입력해 주세요');
+    const inp = document.getElementById('examAiKeyInput');
+    if (inp) inp.focus();
+    return;
+  }
   exam.token++;
   exam.recording = true;
   exam.wantStop = false;
@@ -1632,7 +1452,6 @@ async function startRecordingFlow() {
   document.getElementById('examLoading').classList.add('hidden');
   document.getElementById('examLive').classList.add('hidden');
   document.getElementById('examLiveText').innerHTML = '';
-  document.getElementById('examDirectInput').value = '';
   setExamHint('');
   setMicBtn(true);
   const myToken = exam.token;
@@ -1656,7 +1475,7 @@ async function startRecordingFlow() {
         exam.mediaRecorder = rec;
       }
     } catch (e) {
-      setExamHint('🎙 마이크를 사용할 수 없어요. 음성 인식 또는 아래 📝 직접 입력/수정을 이용해 주세요.');
+      setExamHint('🎙 마이크를 사용할 수 없어요. 브라우저의 마이크 권한을 확인한 뒤 다시 시도해 주세요.');
     }
   }
   if (!exam.recording || myToken !== exam.token) return;
@@ -1664,9 +1483,9 @@ async function startRecordingFlow() {
   exam.recognition = startRecognition();
   if (!exam.recognition) {
     if (!exam.mediaRecorder) {
-      setExamHint('이 브라우저는 음성 인식을 지원하지 않아요. 아래 📝 직접 입력/수정 칸에 말한 내용을 적어 주세요.');
+      setExamHint('이 브라우저는 마이크 녹음과 음성 인식을 지원하지 않아요. Chrome 또는 Safari 최신 버전에서 이용해 주세요.');
     } else {
-      setExamHint('🎧 실시간 음성 인식은 이 브라우저에서 지원되지 않아요. 녹음 후 AI 평가를 쓰거나 📝 직접 입력을 이용해 주세요.');
+      setExamHint('🎧 실시간 음성 인식은 지원되지 않지만 녹음은 계속돼요. 말을 마치고 ⏹ 녹음 끝 & AI 채점을 눌러 주세요.');
     }
   } else {
     document.getElementById('examLive').classList.remove('hidden');
@@ -1720,7 +1539,6 @@ async function stopRecordingFlow() {
     const combined = (exam.finalText + ' ' + exam.interimText).trim().replace(/\s+/g, ' ');
     exam.finalText = combined;
     exam.interimText = '';
-    document.getElementById('examDirectInput').value = combined;
     renderExamLive();
   }
   const blob = await stopRecorderAndGetBlob();
@@ -1744,64 +1562,46 @@ async function gradeExam() {
   if (exam.busy) return;
   const s = scripts[exam.idx];
   if (!s) return;
-  const text = document.getElementById('examDirectInput').value.trim();
+  const key = getGeminiKey();
+  if (!key) {
+    document.getElementById('examResult').innerHTML = '<div class="eval-error">🔑 Gemini API 키가 없어 AI 채점을 할 수 없어요. 모달 상단 입력칸에서 API 키를 먼저 저장해 주세요.</div>';
+    setExamHint('🔑 Gemini API 키를 먼저 입력해 주세요.');
+    return;
+  }
+  const text = (exam.finalText || '').trim();
   const hasAudio = !!exam.audioBase64;
   if (!text && !hasAudio) {
-    showToast('먼저 말하거나 직접 입력해 주세요');
-    setExamHint('🎤 말하기 시작을 누르고 말하거나, 📝 직접 입력/수정에 말한 내용을 적어 주세요.');
+    showToast('먼저 말해 주세요');
+    setExamHint('🎤 말하기 시작을 누른 뒤 말하고 ⏹ 녹음 끝 & AI 채점을 눌러 주세요.');
     return;
   }
   exam.busy = true;
   const myToken = exam.token;
   const loading = document.getElementById('examLoading');
-  const key = getGeminiKey();
-  loading.textContent = key ? '🤖 Gemini AI가 평가 중이에요...' : '⚡ 채점 중이에요...';
+  loading.textContent = '🤖 Gemini AI가 평가 중이에요...';
   loading.classList.remove('hidden');
   document.getElementById('examResult').innerHTML = '';
-  const gradeBtn = document.getElementById('examDirectGradeBtn');
   const micBtn = document.getElementById('examMicBtn');
-  gradeBtn.disabled = true;
   micBtn.disabled = true;
 
-  const free = text ? computeFreeEval(text, s) : null;
   let aiResult = null;
   let aiError = '';
-  if (key) {
-    try {
-      aiResult = await callGeminiEval(key, s, text, hasAudio ? exam.audioBase64 : '', exam.audioMime);
-    } catch (err) {
-      aiError = (err && err.message) ? err.message : '알 수 없는 오류';
-    }
+  try {
+    aiResult = await callGeminiEval(key, s, text, hasAudio ? exam.audioBase64 : '', exam.audioMime);
+  } catch (err) {
+    aiError = (err && err.message) ? err.message : '알 수 없는 오류';
   }
   if (myToken !== exam.token) return;
   loading.classList.add('hidden');
   exam.busy = false;
-  gradeBtn.disabled = false;
   micBtn.disabled = false;
 
   let html = '';
-  if (key) {
-    if (aiResult) {
-      html += renderEvalCard(aiResult, 'ai');
-    } else {
-      html += '<div class="eval-error">⚠️ AI 평가 실패: ' + escHtml(aiError) + '</div>';
-      html += '<div class="eval-note">대신 무료 대조 채점 결과를 보여드려요.</div>';
-      if (free) html += renderEvalCard(free, 'fallback');
-      else html += '<div class="eval-note">말한 텍스트가 없어 무료 대조 채점도 할 수 없었어요. 📝 직접 입력/수정에 말한 내용을 적어 주세요.</div>';
-    }
-  } else if (free) {
-    html += renderEvalCard(free, 'free');
-  } else {
-    html += '<div class="eval-note">🎧 음성 인식 결과가 없어요. 📝 직접 입력/수정 칸에 말한 내용을 적어 주세요.</div>';
-  }
-
-  if (free) html += renderScriptResult(free);
-  else if (aiResult) html += renderScriptResult(null, s);
+  if (aiResult) html = renderEvalCard(aiResult);
+  else html = '<div class="eval-error">⚠️ AI 평가 실패: ' + escHtml(aiError) + '</div>';
 
   const res = document.getElementById('examResult');
   res.innerHTML = html;
-  const listenBtn = document.getElementById('examListenBtn');
-  if (listenBtn) listenBtn.addEventListener('click', speakExamScript);
   try { res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
 }
 
@@ -1813,10 +1613,10 @@ function refreshAiStatus() {
   if (!st) return;
   if (k) {
     st.className = 'ai-status on';
-    st.textContent = '✅ API 키 저장됨 (' + maskKey(k) + ') — AI 정밀 평가 모드로 동작해요.';
+    st.textContent = '✅ API 키 저장됨 (' + maskKey(k) + ') — Gemini AI 평가를 사용할 수 있어요.';
   } else {
     st.className = 'ai-status off';
-    st.textContent = '키 없음 — 무료 즉시 채점 모드로 동작해요. (키를 넣으면 Gemini AI 정밀 평가)';
+    st.textContent = '🔑 API 키 없음 — AI 평가를 하려면 Gemini API 키를 입력해 주세요.';
   }
 }
 function openAiModal() {
@@ -1844,7 +1644,7 @@ function deleteAiKey() {
   document.getElementById('aiKeyInput').value = '';
   refreshAiStatus();
   refreshExamModeChip();
-  showToast('🗑 키 삭제 완료 · 무료 즉시 채점 모드');
+  showToast('🗑 키 삭제 완료 · AI 평가를 하려면 키를 다시 입력해 주세요');
 }
 
 // --- Exam event bindings ---
@@ -1872,10 +1672,6 @@ document.getElementById('examOtherBtn').addEventListener('click', () => {
 document.getElementById('examMicBtn').addEventListener('click', () => {
   if (exam.recording) stopRecordingFlow();
   else startRecordingFlow();
-});
-document.getElementById('examDirectGradeBtn').addEventListener('click', () => {
-  if (exam.recording) { stopRecordingFlow(); return; }
-  gradeExam();
 });
 document.getElementById('aiCloseBtn').addEventListener('click', closeAiModal);
 document.getElementById('aiHeaderClose').addEventListener('click', closeAiModal);
