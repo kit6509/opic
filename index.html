@@ -2,10 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0097922c-3e87-474d-8485-d94def7c1792
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="OPIc 스크립트 암기용 웹앱 - 한국어 해석·영어 스크립트 가리기, 외움 체크, 랜덤·연속 재생">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,57 +16,106 @@
 :root{
   --bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--bg4:#2e2e2e;
   --accent:#6c63ff;--accent2:#8b85ff;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;
-  --txt:#f0f0f0;--txt2:#a0a0a0;--txt3:#666;
-  --radius:12px;--radius-sm:8px;
+  --en-bg:#242424;--ko-bg:#182033;--ko-line:#f0b86e;
+  --txt:#f0f0f0;--txt2:#a0a0a0;--txt3:#6f6f6f;
+  --radius:14px;--radius-sm:9px;
 }
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR',sans-serif;min-height:100vh;overflow-x:hidden}
 
-/* HEADER */
-.header{padding:20px 16px 12px;text-align:center;position:sticky;top:0;background:var(--bg);z-index:50;border-bottom:1px solid var(--bg3)}
-.header h1{font-size:18px;font-weight:700;letter-spacing:-0.3px;color:var(--txt)}
-.header p{font-size:12px;color:var(--txt3);margin-top:3px}
+/* STICKY TOP BAR */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(15,15,15,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bg3);padding:10px 12px 9px}
+.topbar-inner{max-width:760px;margin:0 auto}
+.topbar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.topbar h1{font-size:17px;font-weight:700;letter-spacing:-0.3px;color:var(--txt);white-space:nowrap}
+.stat-chip{font-size:12px;color:var(--txt2);background:var(--bg3);border:1px solid var(--bg4);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.stat-chip b{color:var(--green)}
 
-/* CONTROLS BAR */
-.controls{padding:12px 16px;background:var(--bg);display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--bg3)}
-.speed-row{display:flex;align-items:center;gap:8px}
-.speed-label{font-size:12px;color:var(--txt3);white-space:nowrap;min-width:48px}
-.speed-btns{display:flex;gap:6px;flex:1}
-.speed-btn{flex:1;padding:7px 0;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;transition:all .15s}
-.speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.seg-row{display:flex;gap:5px;background:var(--bg2);padding:4px;border-radius:12px;border:1px solid var(--bg3)}
+.seg-btn{flex:1;min-height:38px;padding:7px 4px;border:none;border-radius:9px;background:transparent;color:var(--txt2);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.seg-btn:active{transform:scale(.97)}
+.seg-btn.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(108,99,255,.35)}
+#subtitle{font-size:11px;color:var(--txt3);margin-top:6px;text-align:center;line-height:1.4;word-break:keep-all}
 
-.global-row{display:flex;gap:8px}
-.global-btn{flex:1;padding:9px;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
-.stop-all-btn{background:var(--bg4);color:var(--txt2)}
-.stop-all-btn:active{background:var(--red);color:#fff}
-.add-btn{background:var(--accent);color:#fff}
+/* PANEL */
+.panel{max-width:760px;margin:0 auto;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px}
+.filter-row{display:flex;align-items:center;gap:6px}
+.filter-label{font-size:11px;color:var(--txt3);white-space:nowrap;min-width:34px}
+.pill{flex:1;min-height:36px;padding:7px 6px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap}
+.pill:active{transform:scale(.97)}
+.pill.active{background:#33305e;border-color:var(--accent);color:#fff}
 
-/* SEARCH */
-.search-wrap{padding:10px 16px;background:var(--bg)}
-.search-input{width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--bg4);border-radius:var(--radius-sm);color:var(--txt);font-size:14px;outline:none}
+.search-input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--bg4);border-radius:var(--radius-sm);color:var(--txt);font-size:14px;outline:none;font-family:inherit}
 .search-input::placeholder{color:var(--txt3)}
 .search-input:focus{border-color:var(--accent)}
 
-/* COUNT */
-.count-bar{padding:4px 16px 8px;font-size:12px;color:var(--txt3)}
+.action-row{display:flex;gap:7px}
+.act-btn{flex:1;min-height:42px;padding:8px 4px;border:1px solid var(--bg4);border-radius:10px;background:var(--bg3);color:var(--txt);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.act-btn:active{transform:scale(.97)}
+.act-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.act-btn.on{background:var(--green);border-color:var(--green);color:#fff}
+
+.speed-row{display:flex;align-items:center;gap:8px}
+.speed-label{font-size:12px;color:var(--txt3);white-space:nowrap;min-width:48px}
+.speed-btns{display:flex;gap:6px;flex:1}
+.speed-btn{flex:1;min-height:36px;padding:6px 0;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit}
+.speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+.global-row{display:flex;gap:7px}
+.global-btn{flex:1;min-height:42px;padding:9px 6px;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap}
+.global-btn:active{transform:scale(.97)}
+.stop-all-btn{background:var(--bg4);color:var(--txt2)}
+.stop-all-btn:active{background:var(--red);color:#fff}
+.add-btn{background:var(--accent);color:#fff}
+.reset-btn{width:100%;min-height:34px;padding:6px 10px;border:1px dashed var(--bg4);border-radius:var(--radius-sm);background:transparent;color:var(--txt3);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.reset-btn:active{color:var(--txt2);border-color:var(--txt2)}
+
+.count-bar{max-width:760px;margin:0 auto;width:100%;padding:8px 12px 2px;font-size:12px;color:var(--txt3)}
+
+/* INSTALL BANNER */
+.install-banner{display:none;max-width:736px;margin:8px auto 0;padding:12px 14px;background:var(--bg3);border:1px solid var(--accent);border-radius:var(--radius);font-size:13px;color:var(--txt);justify-content:space-between;align-items:center;gap:10px}
+.install-banner.show{display:flex}
+.install-btn{padding:7px 14px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.install-dismiss{background:none;border:none;color:var(--txt3);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
 
 /* CARDS */
-.grid{padding:0 16px 80px;display:flex;flex-direction:column;gap:8px}
+.grid{max-width:760px;margin:0 auto;padding:8px 12px calc(80px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);overflow:hidden;transition:border-color .15s}
-.card.playing{border-color:var(--accent)}
-.card-header{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer}
-.card-num{font-size:11px;color:var(--txt3);min-width:22px;font-weight:500}
-.card-title{font-size:14px;font-weight:600;flex:1;color:var(--txt);line-height:1.3}
+.card.memorized{border-color:rgba(34,197,94,.35)}
+.card.playing{border-color:var(--accent);box-shadow:0 0 0 1px rgba(108,99,255,.25)}
+.card-header{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;min-height:54px}
+.card-num{font-size:11px;color:var(--txt3);min-width:20px;font-weight:600}
+.card-title{font-size:14.5px;font-weight:600;flex:1;color:var(--txt);line-height:1.35;word-break:keep-all}
+.mem-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bg4);background:var(--bg3);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s;line-height:1;padding:0}
+.mem-btn:active{transform:scale(.92)}
+.mem-btn.done{background:rgba(34,197,94,.16);border-color:var(--green)}
 .card-status{width:8px;height:8px;border-radius:50%;background:var(--bg4);flex-shrink:0;transition:background .2s}
 .card.playing .card-status{background:var(--green);box-shadow:0 0 6px var(--green)}
-.card-chevron{color:var(--txt3);font-size:16px;transition:transform .2s;flex-shrink:0}
+.card-chevron{color:var(--txt3);font-size:16px;transition:transform .2s;flex-shrink:0;width:14px;text-align:center}
 .card.open .card-chevron{transform:rotate(180deg)}
 
-.card-body{display:none;padding:0 14px 14px}
+.card-body{display:none;padding:0 12px 12px}
 .card.open .card-body{display:block}
-.script-text{font-size:14px;line-height:1.75;color:var(--txt2);background:var(--bg3);padding:12px;border-radius:var(--radius-sm);white-space:pre-wrap;word-break:break-word;margin-bottom:12px}
+
+.hint-row{display:flex;justify-content:flex-end;margin-bottom:8px}
+.hint-btn{min-height:34px;padding:6px 13px;border-radius:999px;border:1px solid var(--accent);background:rgba(108,99,255,.12);color:var(--accent2);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+.hint-btn:active{transform:scale(.96)}
+.hint-btn.active{background:var(--amber);border-color:var(--amber);color:#1a1a1a}
+
+.blk{margin-bottom:10px}
+.blk-label{font-size:11px;font-weight:700;letter-spacing:.3px;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.en-blk .blk-label{color:#93a4c9}
+.ko-blk .blk-label{color:var(--ko-line)}
+.script-text{font-size:14.5px;line-height:1.75;padding:11px 12px;border-radius:var(--radius-sm);white-space:pre-wrap;word-break:break-word}
+.en-text{background:var(--en-bg);color:#dcdcdc}
+.ko-text{background:var(--ko-bg);color:#c9d6f0;border-left:3px solid var(--ko-line)}
+.ko-text.empty{color:var(--txt3);font-size:12.5px;background:var(--en-bg);border-left:3px solid var(--bg4)}
+.mask-box{display:none;align-items:center;justify-content:center;min-height:86px;padding:14px;border-radius:var(--radius-sm);border:1px dashed var(--bg4);background:var(--bg3);color:var(--txt3);font-size:12.5px;text-align:center;line-height:1.7}
+.blk.masked .script-text{display:none}
+.blk.masked .mask-box{display:flex}
 
 /* PLAYER */
-.player{display:flex;align-items:center;gap:8px}
+.player{display:flex;align-items:center;gap:8px;margin-top:2px}
 .play-pause-btn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .15s;background:var(--accent);color:#fff;flex-shrink:0}
 .play-pause-btn:active{transform:scale(0.92)}
 .loop-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--bg4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;background:var(--bg4);color:var(--txt2);flex-shrink:0}
@@ -79,47 +126,57 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 .progress-bar-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .1s linear}
 .progress-time{font-size:11px;color:var(--txt3);text-align:right}
 
-/* EDIT / DELETE */
-.card-actions{display:flex;gap:6px;margin-top:8px}
-.edit-btn,.del-btn{flex:1;padding:7px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+/* EDIT / DELETE / MEMO */
+.card-actions{display:flex;gap:6px;margin-top:9px}
+.edit-btn,.del-btn,.mem-action-btn{flex:1;min-height:36px;padding:7px 4px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:inherit;white-space:nowrap}
+.mem-action-btn{background:var(--bg4);color:var(--txt2)}
+.mem-action-btn.done{background:rgba(34,197,94,.16);color:var(--green);border:1px solid rgba(34,197,94,.5)}
 .edit-btn{background:var(--bg4);color:var(--txt2)}
 .del-btn{background:transparent;color:var(--red);border:1px solid var(--red)}
+
+.empty-state{padding:36px 16px;text-align:center;font-size:13px;color:var(--txt3);line-height:1.7;background:var(--bg2);border:1px dashed var(--bg4);border-radius:var(--radius)}
 
 /* MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:0}
 .modal-overlay.hidden{display:none}
-.modal{background:var(--bg2);border-radius:var(--radius) var(--radius) 0 0;padding:20px 16px 32px;width:100%;max-height:80vh;overflow-y:auto}
+.modal{background:var(--bg2);border-radius:16px 16px 0 0;padding:20px 16px 32px;width:100%;max-width:760px;max-height:88vh;overflow-y:auto}
 .modal h2{font-size:16px;font-weight:700;margin-bottom:16px}
 .form-field{margin-bottom:14px}
 .form-field label{display:block;font-size:12px;color:var(--txt3);margin-bottom:6px;font-weight:500}
+.form-field label .opt{color:var(--txt3);font-weight:400}
 .form-field input,.form-field textarea{width:100%;background:var(--bg3);border:1px solid var(--bg4);border-radius:var(--radius-sm);color:var(--txt);font-size:14px;padding:10px 12px;outline:none;font-family:inherit}
 .form-field input:focus,.form-field textarea:focus{border-color:var(--accent)}
-.form-field textarea{min-height:120px;resize:vertical;line-height:1.6}
+.form-field textarea{min-height:110px;resize:vertical;line-height:1.6}
 .modal-btns{display:flex;gap:8px;margin-top:6px}
 .modal-save{flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer}
 .modal-cancel{flex:1;padding:12px;background:var(--bg4);color:var(--txt2);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer}
 
-/* INSTALL BANNER */
-.install-banner{display:none;margin:8px 16px;padding:12px 14px;background:var(--bg3);border:1px solid var(--accent);border-radius:var(--radius);font-size:13px;color:var(--txt);justify-content:space-between;align-items:center;gap:10px}
-.install-banner.show{display:flex}
-.install-btn{padding:7px 14px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-.install-dismiss{background:none;border:none;color:var(--txt3);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
-
 /* TOAST */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);color:var(--txt);padding:10px 20px;border-radius:20px;font-size:13px;z-index:300;transition:transform .25s;border:1px solid var(--bg4);white-space:nowrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);color:var(--txt);padding:10px 18px;border-radius:20px;font-size:13px;z-index:300;transition:transform .25s;border:1px solid var(--bg4);max-width:90vw;text-align:center;line-height:1.4}
 .toast.show{transform:translateX(-50%) translateY(0)}
 
-/* iOS safe area */
-@supports(padding:env(safe-area-inset-bottom)){
-  .grid{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+@media (max-width:360px){
+  .seg-btn{font-size:12px}
+  .act-btn,.global-btn{font-size:12px}
+  .card-title{font-size:13.5px}
 }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <h1>🎙 OPIc Themes</h1>
-  <p id="subtitle">스크립트를 탭해서 열고 재생하세요</p>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-head">
+      <h1>🎙 OPIc Themes</h1>
+      <span class="stat-chip" id="memStat">✅ <b>0</b>/0</span>
+    </div>
+    <div class="seg-row" id="modeBtns" role="group" aria-label="표시 모드">
+      <button class="seg-btn active" data-mode="all" title="영어와 한국어 해석 모두 표시">전체</button>
+      <button class="seg-btn" data-mode="hide-en" title="한국어 해석만 보고 영어로 말해보기">영어 가리기</button>
+      <button class="seg-btn" data-mode="hide-ko" title="영어만 보고 한국어 해석 떠올리기">한글 가리기</button>
+    </div>
+    <p id="subtitle">스크립트를 탭해서 열고 재생하세요</p>
+  </div>
 </div>
 
 <div class="install-banner" id="installBanner">
@@ -130,7 +187,19 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
   </div>
 </div>
 
-<div class="controls">
+<div class="panel">
+  <div class="filter-row" id="memFilterBtns" role="group" aria-label="암기 필터">
+    <span class="filter-label">암기</span>
+    <button class="pill active" data-filter="all">전체</button>
+    <button class="pill" data-filter="todo">미암기</button>
+    <button class="pill" data-filter="done">암기완료</button>
+  </div>
+  <input class="search-input" id="searchInput" placeholder="🔍  주제·내용 검색..." type="search">
+  <div class="action-row">
+    <button class="act-btn primary" id="continuousBtn">▶ 연속 재생</button>
+    <button class="act-btn" id="repeatBtn">↺ 반복</button>
+    <button class="act-btn" id="randomBtn">🎲 랜덤</button>
+  </div>
   <div class="speed-row">
     <span class="speed-label">재생 속도</span>
     <div class="speed-btns" id="speedBtns">
@@ -144,10 +213,7 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
     <button class="global-btn stop-all-btn" id="stopAllBtn">⏹ 전체 정지</button>
     <button class="global-btn add-btn" id="openAddBtn">＋ 스크립트 추가</button>
   </div>
-</div>
-
-<div class="search-wrap">
-  <input class="search-input" id="searchInput" placeholder="🔍  주제 검색..." type="search">
+  <button class="reset-btn" id="resetBtn">🔄 기본 목록 복원</button>
 </div>
 <div class="count-bar" id="countBar"></div>
 
@@ -159,11 +225,15 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
     <h2 id="modalTitle">스크립트 추가</h2>
     <div class="form-field">
       <label>주제 이름</label>
-      <input type="text" id="fTitle" placeholder="예: 도서관" maxlength="30">
+      <input type="text" id="fTitle" placeholder="예: 도서관" maxlength="40">
     </div>
     <div class="form-field">
       <label>영어 스크립트</label>
       <textarea id="fText" placeholder="영어 스크립트를 입력하세요..."></textarea>
+    </div>
+    <div class="form-field">
+      <label>한국어 해석 <span class="opt">(선택)</span></label>
+      <textarea id="fKo" placeholder="한국어 해석을 입력하세요..."></textarea>
     </div>
     <div class="modal-btns">
       <button class="modal-cancel" id="modalCancel">취소</button>
@@ -176,85 +246,21 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 <div class="toast" id="toast"></div>
 
 <script>
-const DEFAULT_SCRIPTS = [
-  {title:"해변",text:"Oh, my favorite beach? I got it. Speaking of my favorite beach, it's Haeundae Beach, which is in Busan. It takes about 5 hours by car from my house. Also, when you go there, you can see many people swimming or tanning. Lastly, I think Haeundae Beach is the most beautiful beach in Korea. That's all about my favorite beach."},
-  {title:"해외여행",text:"Oh, an international trip. Okay, let me tell you about China. When it comes to China, it takes about 2 hours by plane from Korea. Also, when you go there, you can see many tall buildings, like hotels, shopping malls, and so on. In my opinion, China is a good place to visit. That's why I go there every winter. That's all. Okay, thank you."},
-  {title:"공원",text:"Oh, my favorite park? Okay, you know, my favorite park is Central Park, which is in Dongtan. And it takes about 15 minutes by car from my house. So I tend to go there every weekend. Also, when you go there, you can see many people playing sports and running. Lastly, I think Central Park is the most beautiful park in my town. That's all. Thank you for listening."},
-  {title:"카페",text:"Oh, interesting. My favorite cafe? You know, I can't live without coffee. Well, my favorite cafe is Starbucks, which is in Suwon. And it takes about 5 minutes on foot from my house. So I tend to go there 3 times a week. And it consists of 3 floors. On the first floor, you can see a lot of food and drinks. Also, on the second floor, there are many chairs and tables. Lastly, on the top floor, there is a rooftop, where you can take pictures. I think it's quite romantic. That's all about my favorite cafe. Thank you."},
-  {title:"쇼핑몰",text:"Oh, my favorite shopping mall? You know, I am a shopaholic. My favorite shopping mall has to be Hyundai shopping mall. It is in Suwon, and it takes about 15 minutes by car from my house. So I tend to go there every weekend. And it consists of 10 floors. As you can imagine, on the first floor, you can see many cosmetics. Also, from the second to the ninth floor, there are many luxury stores. Moreover, on the top floor, there is a movie theater. Lastly, I think Hyundai shopping mall is the most popular shopping mall in Suwon. That's all about my favorite shopping mall."},
-  {title:"은행",text:"Banks in Korea? Okay, let me tell you about KB Bank. Speaking of KB Bank, it is in Suwon. And it takes about 5 minutes on foot from my company. Also, when you go there, you can see many ATMs and many bank tellers. In my opinion, KB Bank has the best service. That's why many Koreans use KB Bank. That's all. Thank you for listening."},
-  {title:"인터넷 사용",text:"Okay. You wanna know what people do on the Internet? To be honest, they do tons of things. First, many Koreans like to do online shopping. That's because we have online shopping malls. And they give huge discounts and free delivery. Also, they like to play online games. It is an extremely popular activity in Korea. Lastly, we love watching movies and dramas. Well, that's all about what people do on the Internet."},
-  {title:"핸드폰 기능",text:"Interesting. What I like most about my cell phone? You know, I have 3 things to tell you. To begin with, my favorite function of my phone is the camera. I love taking pictures thanks to my phone. So I take pictures every day. Second thing is online banking. With an online banking app, I don't need to go to the bank. Lastly, I like the speakers since I love listening to music. Okay, that's all."},
-  {title:"재활용",text:"Let me tell you about recycling in Korea. You know, Korea has an organized recycling system. That's because we have many recycling centers. They are open 24/7, and making a membership card is free. When you go there, you can see many recycling bins. So you can recycle paper, plastic, glass, and more. Lastly, most Koreans do recycling at least once a week. That's all about recycling in Korea. Thank you."},
-  {title:"사람소개 (와이프)",text:"That's a great question. Let me tell you about my wife. Speaking of my wife, she is in her 30s and she works at Soomgo. You know, she is a very sensitive and active person. She likes to sleep a lot. Lastly, in my opinion, she is the most beautiful person I know of. Well, that's all about my wife."},
-  {title:"한국의 공휴일",text:"Holidays in Korea? I have 2 holidays to tell you. First one is Chuseok. Chuseok is Thanksgiving Day in Korea, and many Koreans have family gatherings. Also, they like to go to cafes and restaurants. Next is Seollal. People like to spend their time with their friends. So they go to the bar and hang out. You know, Chuseok is my favorite because spending time with my family is the most important thing in my life. Well, that's all about holidays in Korea. Thank you."},
-  {title:"한국의 패션",text:"That's a good question. Fashion styles in Korea? I think Koreans have a good sense of fashion. You know, many Koreans like to wear blue jeans. They have various kinds of styles and designs. Also, wearing a big T-shirt is a popular style too. Honestly, a tracksuit is my favorite because it is very comfortable. Well, that's all I can say about fashion styles in Korea."},
-  {title:"한국의 계절날씨",text:"Okay, that's a good question. You wanna know about the weather and seasons in Korea? Well, spring and fall are getting shorter due to global warming. You know, summer in Korea is scorching hot and humid. So many people don't like outdoor activities. Lastly, it is winter. It is freezing cold and snowy. In my opinion, many Koreans like winter. And it's my favorite season because we love snowboarding. That's all. Thank you."},
-  {title:"바에서 뭐하니",text:"What do I do at the bar? Okay. First, I usually go to the bar with my friends and grab a beer. Also, we like to play games, games like beer pong and darts. You know, losers have to pay for everything. Lastly, we listen to music and dance. Well, that's all."},
-  {title:"공원에서 뭐하니",text:"What do I do at the park? Okay. First, I usually go to the park with my family on foot. You know, it is very close. And we like to catch up and talk, and we listen to music and rest. Lastly, we have a cup of coffee with some food and snacks. You know, I love spending time with my family at the park. That's all I do at the park. Thank you."},
-  {title:"콘서트 전후",text:"What do I do before and after the concert? Okay. Before the concert, I call my friend and we meet. When we meet, we go out and eat something. And after the concert, we usually go to a cafe and drink coffee. After that, we talk about the next concert. Okay, that's pretty much about it. Thanks."},
-  {title:"음악 묘사",text:"Okay, you wanna know my favorite music? Sure. Speaking of my favorite music, I love K-pop, and my favorite singer is Park Hyo-shin. You know, he is one of the top singers in Korea. Also, I like the song called Snow Flower. It is one of my favorite songs. Lastly, in my opinion, I think he has an amazing voice. Okay, that's all about my favorite music."},
-  {title:"음악 취향 변화",text:"Okay, that's interesting. Let me tell you about how my music taste changed. When I was young, Lee Seung-chul was a very popular singer. He was a ballad singer, and at that time, ballads were extremely popular. However, now I like dance music. And my favorite singer is aespa. They are a Korean idol girl group. I like their music because it makes me happy. Well, that's all about how my music taste changed."},
-  {title:"건강 유지",text:"Okay, I got it. Well, I go to the gym every day to work out. I think exercise is very important. Also, I try to cut down on fast food. Lastly, I try to get 8 hours of sleep. So I usually go to bed before 10. Okay, that's all I do."},
-  {title:"여행 준비물",text:"Okay, let me tell you what I take. You know, I always take a swimming suit when I travel, because I really enjoy swimming. Also, I take some food, like ramen and kimchi. Lastly, I take my Bluetooth speakers. That's because I love listening to music. Well, that's all I take."},
-  {title:"집 묘사",text:"You wanna know where I live? Okay. I live in an apartment in Suwon City. My apartment has 3 bedrooms, 2 bathrooms, a kitchen, and a big living room. As you can imagine, you can see a big screen TV with a comfortable sofa. Lastly, I feel really good when I am at home. Well, that's all about my house."},
-  {title:"집의 변화",text:"Okay, let me tell you about how my house changed. In the past, I had a one-room in my house, and it was very small. However, now my house has 3 bedrooms and a huge living room where I watch TV. Plus, my house is very clean and well-maintained. That's because I live in an apartment. Yeah, that's all about how my house changed."},
-  {title:"첫 해외여행",text:"My first international trip? Okay. As I remember, when I was young, I went to Japan with my parents. You know, it was my first time, so I was very nervous. When we went there, we had a lot of delicious food. Especially, I really liked sushi. Ever since then, I usually eat sushi with my wife. Overall, I think the trip was very fun. Okay, that's all I remember."},
-  {title:"첫 공원 방문",text:"First time I went to the park? Okay. As I recall, when I was 10, I went to the park with my dad. You know, the park had a baseball field. Actually, the park was the only place you could play baseball. When we went there, guess what? I met Park Chan-ho. Oh my gosh. Luckily, I took a picture with him. And I was extremely happy. Okay, thank you."},
-  {title:"기억나는 공연",text:"Okay, I have a good story to tell you. Well, it was last summer, I went to a PSY concert with my wife. You know, we are big fans of PSY. And his concerts are always fun and great. So when we went there, we sang and danced. To be honest, I have never seen my wife dance like that. You know, we really enjoyed the concert. Okay, that's all about my last concert experience."},
-  {title:"기억나는 해변",text:"Okay. You know, it was last month, I went to Gyeongpo Beach with my son. That's because my son loves fireworks. Surprisingly, there was a huge fireworks event. My son was having fun. Honestly, I was really happy to see my son having fun. After that, we had a delicious dinner. It was a great experience. Okay, that's all I remember."},
-  {title:"처음 인터넷 사용",text:"When I was young, maybe around 8, I went to a PC room with my friend. Actually, he took me there because it was my first time. We played an online game. At first, I didn't know how to play, but my friend helped me. It was really fun. I still remember that day. That's all about my experience."},
-  {title:"인터넷 장애 경험",text:"Okay, that's interesting. You know, it was yesterday, I was working. It was very important for me because it was for my company. Suddenly, the Internet went down. Oh my gosh. You know, I was really nervous because I didn't save it. A few minutes later, the Internet came back on. Surprisingly, I didn't lose my work. Okay, I think that's all I can say about my experience. Thank you."},
-  {title:"미용실 경험",text:"Special experience at a hair salon. Well, I believe it was 10 years ago, I went to a hair salon with my friend. You know, my friend's sister worked there. And luckily, I got a huge discount. Also, she gave me a coupon. I was very thankful and appreciated it. You know, I gave it to my mom, and she was happy. Okay, that's all."},
-  {title:"오래된 친구",text:"Okay. I have a story to tell you. It was 5 years ago. I went to a park with my family. At that time, I met my old friend there, so I was really surprised. That's because he moved away, so I couldn't see him for a long time. So it was very special to me. Anyway, we talked about how we had been. That's all I can say about my experience."},
-  {title:"지갑 분실",text:"Okay. I have a story to tell you. It was 5 years ago. I went to a concert with my wife. But then I realized later that I had lost my wallet. I was really stressed. So I looked around and checked my bag, but I couldn't find it. So after that, I had to cancel all my plans. Yeah, it was a really terrible experience."},
-  {title:"집에서의 역할",text:"Responsibility at home? Okay. My main responsibility is to protect my house and family. That's because family is the most important thing to me. Next one is to take care of my house. Last one is to bring in a lot of money, because I am the head of the family. That's all about my responsibility at home."},
-  {title:"집에서 좋아하는 공간",text:"Okay, my favorite place at home? Okay. Let me tell you about my house. I live in an apartment, and my favorite place is my room. My room is simple but comfortable. I have a bed, a desk, and a chair. Especially, I like my bed because I can relax and sleep a lot. I usually spend a lot of time in my room, so it's my favorite space. That's all about my favorite space."},
-  {title:"여행사 문의 (롤플레이)",text:"Hi, is this ABC Travel Agency? I have some questions. First, where is your office? In Suwon? Where in Suwon? In Yeongtong? Okay. Next, what are your business hours? 10 to 7? Okay. Lastly, how much are two tickets to Hawaii? $2,000? Any discounts? 20% with a Samsung card? Wow, I think that's a great deal. Okay, thank you for your help."},
-  {title:"여행문제 해결(롤플레이)",text:"Hi James, it's me, Jiun. I have something to tell you. Unfortunately, we are not able to go to Hawaii. So I would like to give you some options. First, why don't we go to Jeju Island? If you are interested, we can go this weekend. Or, you can come over to my house and have a BBQ party? Please let me know what's best for you."},
-  {title:"여행문제 경험",text:"Okay, that's a good question. Well, as I remember, it was 5 years ago, I planned to go to Singapore with my wife. However, she caught a cold. I mean, it was very bad. So I had to call the travel agency and I got a full refund. Well, that's all I can say about my experience."},
-  {title:"집휴가 설명",text:"Okay, you wanna know what I do at home during my vacation? First, I usually call my friends to come over and have dinner. Also, I like to watch movies and dramas because I'm really tired from work, and I think it's a great way to relax. Lastly, playing online games helps me to socialize and interact with my friends. So I play online games. Okay, that's all about what I do at home during vacation."},
-  {title:"집휴가 최근 묘사",text:"Last vacation at home? Okay. It was last month, I had an open house party because I just moved in. So I called my friends to come over. You know, we had so much delicious food, and we had a great time. I was really surprised because many of my friends brought presents. And my wife and I were extremely happy. Okay, that's all I can say about my last home vacation."},
-  {title:"집휴가 특별한 경험",text:"Okay, special experience at home? Sure. As I remember, it was 2 years ago, I was watching TV. Suddenly, the power went out. Oh my gosh. I freaked out. I mean, it was so dark, and I couldn't see anything in front of me. Luckily, a few minutes later, the power came back on. So I was able to finish my favorite TV program. Okay, that's all."},
-  {title:"친구새폰 질문(롤플레이)",text:"Hi James. Wow, you got a new phone? That's great. First, where did you get it? Online? How much was it? $2,000? Any discounts? 20%? That's great. And what color did you buy? A white one? Nice. Lastly, what is your favorite feature? Camera? Oh, okay. Okay, James, thank you."},
-  {title:"폰 교환/환불 (롤플레이)",text:"Hi, it's me, Jiun. I have a problem. You know, I just bought a new phone from you, but I realized later that I got the wrong model. So can I exchange it? If so, when can I pick it up? Today? Okay. Well, what time do you close? 9 p.m.? Okay, I will go right now. Thank you, see you later."},
-  {title:"휴대폰 파손 경험",text:"Problem I had with my phone? Okay. You know, it was last month, I was running and I dropped it. Oh my gosh, my screen was broken. And my phone didn't turn on. So I had to go to the service center. Luckily, I fixed it for free because I had a warranty. Lucky, right? Okay, that's all I remember."},
-  {title:"날씨의 변화",text:"Okay. You wanna know how the weather has changed in Korea? In the past, the seasons were very clear. Spring and fall were long and pleasant. However, these days, spring and fall are getting shorter because of global warming. Summer has become hotter, and winter has become colder. In my opinion, the weather has changed a lot, and it's becoming more extreme. That's all I can say about the weather change."},
-  {title:"오늘의 날씨",text:"Oh, today's weather? It's pretty nice today. It's not too hot and not too cold. The sky is clear, and there is a nice breeze. So it's a perfect day to go outside and take a walk. Actually, I like this kind of weather the most because it helps me relax. Yeah, that's all about today's weather."},
-  {title:"친구 초대 문의 (롤플레이)",text:"Hi, it's me, Jiun. Thanks for inviting me. I have some questions. First, where is your house? Suwon? Where in Suwon? Oh, Yeongtong? That's good. And what time should I be there? 7 p.m.? Okay, that's great. Lastly, do you have a parking lot? Oh, really? That's good. Okay, thank you. See you then."},
-  {title:"초대 취소 (롤플레이)",text:"Hi, it's me. I have something to tell you. Unfortunately, I don't think I can make it today. I caught a cold, so I need to go to the hospital. I'm really sorry. If you are okay, can we reschedule or meet another time? Please let me know what's best for you."},
-  {title:"대중교통 묘사",text:"Okay, you wanna know about public transportation in Korea? Well, it is very convenient. First, many people use subways and buses. The subway is very fast and clean. Also, buses are cheap and easy to use. You know, many people take the subway to go to work or school. That's because the subway is on time. Well, that's all about public transportation in Korea."},
-  {title:"대중교통 변화",text:"Okay, let me tell you how transportation has changed. In the past, transportation was not very good. People used buses or walked. However, now it is much better. We have subways and fast trains, so it is more convenient now. Well, that's all about transportation changes."},
-  {title:"대중교통 지각 경험",text:"Okay, I have a story to tell you. You know, it was last month, I took a bus to go to work. But there was heavy traffic. So the bus was very slow. I was stuck for a long time and I was late. Oh my gosh, I was really stressed. After that, I started leaving home earlier. Well, that's all about my experience."},
-  {title:"건강한 음식",text:"Okay, you wanna know about healthy food? Well, I try to eat healthy food every day. First, I usually eat chicken breast and eggs. Also, I eat vegetables and fruits. You know, they are good for my body. I think healthy food helps me stay fit. Well, that's all about healthy food."},
-  {title:"외국 음식 시도",text:"Okay, that's a good question. You know, I have tried some foreign food before. It was last year, I went to an Italian restaurant with my friend. I tried pizza and pasta. It was very delicious. So I really enjoyed the meal. You know, it was a very interesting experience for me. Well, that's all about my eating experience."},
-  {title:"커피숍의 변화",text:"Okay, let me tell you about how coffee shops have changed. When I was young, coffee shops were really small and only old people used them. However, now, coffee shops are much bigger, and many young people also use them. Some coffee shops have 3 floors. As you can imagine, on the first floor, you can see many kinds of food and drinks. On the second floor, there are many tables and chairs. On the top floor, there is a rooftop. Yeah, that's all about how coffee shops have changed."},
-  {title:"핸드폰 활용",text:"Okay, you wanna know how I use my phone? Well, I usually use my phone in many ways. First, I play games because they are really fun. Also, I take pictures and listen to music with my phone. Lastly, I send messages and share posts on SNS. That's all about how I use my phone."},
-  {title:"핸드폰 구매 과정",text:"Okay, let me tell you how I chose my phone. Well, I wanted to buy a new phone last year. First, I searched online and watched some reviews. I also compared features. Lastly, I compared prices. That's because price is the most important thing. Yeah, that's all about how I chose my phone."},
-  {title:"기억나는 통화",text:"Okay, I have a story to tell you. You know, it was last year, I got a phone call from my friend. He told me that he got a new job. It was really good news. I was very surprised and happy. So we talked for a long time. You know, it was a very memorable conversation for me. Well, that's all about my experience."},
-  {title:"가구의 변화",text:"Okay, let me tell you about how my furniture has changed. When I was young, I didn't have any furniture. That's because I didn't have money. However, now I earn a lot of money, so I have my own house and my own room. So, I have a lot of furniture, like a bed, a desk, and a chair. Yeah, that's all about how my furniture has changed."},
-  {title:"최근 해변 방문",text:"Okay, let me tell you about my last experience at the beach. It was two years ago. I went to the beach with my friends. We had a lot of seafood. It was really good. And we enjoyed swimming and running. Also, we took pictures and just relaxed. Lastly, we listened to music and talked for a long time. It was very fun and memorable. Well, that's all about my experience."},
-  {title:"미용실에서 뭐해",text:"Okay, let me tell you about what I do at a hair salon. I usually go to a hair salon to get a haircut. Actually, that's all I do there, so I don't have much to say. Sometimes, I go there with my wife and just wait for her. But honestly, I don't go to a hair salon very often. Yeah, that's all I can say about what I do at a hair salon."},
-  {title:"가구변화",text:"Okay, let me tell you about how my furniture changed. In my house, I had a sofa, but I used it for a long time, so it was broken. So I bought a new sofa. Also, I bought a dining table because I didn't have one before. These pieces of furniture were quite expensive, but I was very satisfied with them. Yeah, that's all I can say about my furniture changes."},
-  {title:"호텔 묘사",text:"Oh, a hotel? Sure. Let me tell you about Lotte Hotel, which is in Seoul. It is a tall and nice building, and it takes about 1 hour by car from my house. As you can imagine, there is a huge lobby on the first floor. Also, you can see a restaurant and a swimming pool. In my opinion, the rooms are very clean and comfortable. Well, that's all about my hotel."},
-  {title:"호텔 경험",text:"Okay, I have a good story to tell you. It was last summer, I stayed at a hotel in Jeju with my family. You know, the hotel was very big and clean. When we arrived, the staff welcomed us with a smile. Also, we enjoyed the swimming pool and the buffet dinner. Honestly, I was really happy to spend time with my family there. It was a great experience. Okay, that's all I remember."},
-  {title:"호텔 문제 (롤플레이)",text:"Hi, this is Jiun in room 502. I have a problem. You know, the air conditioner in my room is not working. Also, my room is too noisy. So can I change my room? If so, when can I move? Right now? Okay. Well, what time is check-out? 11 a.m.? Okay. Thank you for your help."},
-  {title:"병원 방문 경험",text:"Okay, that's a good question. Well, as I remember, it was last month, I went to the hospital with a bad cold. You know, I had a high fever, so I felt terrible. When I got there, the doctor checked me carefully. Luckily, he said it was just a cold. Then he gave me some medicine. After that, I went home and rested. Well, that's all I can say about my experience."},
-  {title:"병원 문의 (롤플레이)",text:"Hi, is this Suwon Hospital? I have some questions. First, where is your hospital? In Yeongtong? Where in Yeongtong? Okay. Next, what are your business hours? 9 to 6? Okay. Lastly, can I make an appointment for today? 3 p.m.? That's great. How much is it? 10,000 won? Okay, thank you for your help."},
-  {title:"집안일",text:"Okay, you wanna know about housework? Well, I usually do housework at home. First, I clean the living room and my room every weekend. Also, I do the dishes after dinner. Lastly, I take out the trash every evening. You know, my wife helps me a lot, so we share the housework. Well, that's all about housework."},
-  {title:"가전제품 변화",text:"Okay, let me tell you about how home appliances have changed. In the past, we had a small TV and a simple washing machine. However, now we have a big smart TV and a robot cleaner. Also, we have a dishwasher, so we don't wash dishes by hand. These appliances are very convenient. Yeah, that's all about how home appliances have changed."},
-  {title:"한국의 지형",text:"Okay, you wanna know about the geography of Korea? Well, Korea is a small country, but it has many mountains. First, about 70 percent of Korea is covered with mountains. Also, we have long rivers, like the Han River. You know, Korea is surrounded by the sea on three sides. In my opinion, the scenery is very beautiful. Well, that's all about the geography of Korea."},
-  {title:"국내여행",text:"Oh, a trip in Korea? Okay, let me tell you about Jeju Island. When it comes to Jeju Island, it takes about 1 hour by plane from Seoul. Also, when you go there, you can see a beautiful beach and a big mountain. In my opinion, Jeju Island is a good place to visit. That's why I go there every summer. That's all. Okay, thank you."},
-  {title:"영화 보기",text:"Okay, you wanna know about watching movies? Well, I usually watch movies at home. First, I watch movies with my wife on weekends. Also, I like action movies because they are exciting. You know, I also enjoy eating popcorn and snacks. Lastly, I think watching movies is a great way to relax. That's all about watching movies."},
-  {title:"세대별 인터넷 비교",text:"Okay, let me tell you how different generations use the Internet. Young people use the Internet all day. First, they like to watch short videos and play games. Also, they use social media to talk with friends. However, older people use it for different reasons. You know, they use it to read the news. In my opinion, young people use the Internet much faster. Well, that's all about how generations use the Internet."}
-];
+const DEFAULT_SCRIPTS = [{"title":"해변","text":"Oh, my favorite beach? I got it. Speaking of my favorite beach, it's Haeundae Beach, which is in Busan. It takes about 5 hours by car from my house. Also, when you go there, you can see many people swimming or tanning. Lastly, I think Haeundae Beach is the most beautiful beach in Korea. That's all about my favorite beach.","ko":"오, 내가 가장 좋아하는 해변? 바로 부산에 있는 해운대 해변이에요. 우리 집에서 차로 약 5시간 걸려요. 그리고 거기에 가면 수영을 하거나 일광욕을 하는 사람들을 많이 볼 수 있어요. 마지막으로, 해운대 해변이 한국에서 가장 아름다운 해변이라고 생각해요. 내가 좋아하는 해변에 대한 얘기는 여기까지예요."},{"title":"해외여행","text":"Oh, an international trip. Okay, let me tell you about China. When it comes to China, it takes about 2 hours by plane from Korea. Also, when you go there, you can see many tall buildings, like hotels, shopping malls, and so on. In my opinion, China is a good place to visit. That's why I go there every winter. That's all. Okay, thank you.","ko":"오, 해외여행이요? 좋아요, 중국에 대해 말해 줄게요. 중국은 한국에서 비행기로 약 2시간 걸려요. 그리고 거기에 가면 호텔, 쇼핑몰 같은 높은 건물들을 많이 볼 수 있어요. 제 생각에는 중국이 방문하기 좋은 곳이에요. 그래서 매년 겨울에 가요. 이상이에요. 네, 고마워요."},{"title":"공원","text":"Oh, my favorite park? Okay, you know, my favorite park is Central Park, which is in Dongtan. And it takes about 15 minutes by car from my house. So I tend to go there every weekend. Also, when you go there, you can see many people playing sports and running. Lastly, I think Central Park is the most beautiful park in my town. That's all. Thank you for listening.","ko":"오, 내가 가장 좋아하는 공원이요? 제가 가장 좋아하는 공원은 동탄에 있는 센트럴파크예요. 우리 집에서 차로 15분쯤 걸려요. 그래서 주말마다 가는 편이에요. 거기에 가면 운동을 하거나 달리는 사람들을 많이 볼 수 있어요. 마지막으로, 센트럴파크가 우리 동네에서 가장 아름다운 공원이라고 생각해요. 이상이에요. 들어줘서 고마워요."},{"title":"카페","text":"Oh, interesting. My favorite cafe? You know, I can't live without coffee. Well, my favorite cafe is Starbucks, which is in Suwon. And it takes about 5 minutes on foot from my house. So I tend to go there 3 times a week. And it consists of 3 floors. On the first floor, you can see a lot of food and drinks. Also, on the second floor, there are many chairs and tables. Lastly, on the top floor, there is a rooftop, where you can take pictures. I think it's quite romantic. That's all about my favorite cafe. Thank you.","ko":"오, 흥미롭네요. 내가 가장 좋아하는 카페요? 커피 없이는 못 살아요. 제가 가장 좋아하는 카페는 수원에 있는 스타벅스예요. 집에서 걸어서 5분 정도 걸려요. 그래서 일주일에 세 번 정도 가요. 3층으로 되어 있는데, 1층에서는 음식과 음료를 많이 볼 수 있어요. 그리고 2층에는 의자와 테이블이 많아요. 마지막으로 꼭대기 층에는 사진을 찍을 수 있는 루프탑이 있어요. 꽤 낭만적이라고 생각해요. 내가 좋아하는 카페에 대한 얘기는 여기까지예요. 고마워요."},{"title":"쇼핑몰","text":"Oh, my favorite shopping mall? You know, I am a shopaholic. My favorite shopping mall has to be Hyundai shopping mall. It is in Suwon, and it takes about 15 minutes by car from my house. So I tend to go there every weekend. And it consists of 10 floors. As you can imagine, on the first floor, you can see many cosmetics. Also, from the second to the ninth floor, there are many luxury stores. Moreover, on the top floor, there is a movie theater. Lastly, I think Hyundai shopping mall is the most popular shopping mall in Suwon. That's all about my favorite shopping mall.","ko":"오, 내가 가장 좋아하는 쇼핑몰이요? 저는 쇼핑 중독자예요. 제가 가장 좋아하는 쇼핑몰은 현대백화점이에요. 수원에 있고, 집에서 차로 15분쯤 걸려요. 그래서 주말마다 가는 편이에요. 10개 층으로 되어 있어요. 상상할 수 있듯이 1층에는 화장품이 많고, 2층부터 9층까지는 명품 매장이 많아요. 게다가 꼭대기 층에는 영화관이 있어요. 마지막으로, 현대백화점이 수원에서 가장 인기 있는 쇼핑몰이라고 생각해요. 내가 좋아하는 쇼핑몰에 대한 얘기는 여기까지예요."},{"title":"은행","text":"Banks in Korea? Okay, let me tell you about KB Bank. Speaking of KB Bank, it is in Suwon. And it takes about 5 minutes on foot from my company. Also, when you go there, you can see many ATMs and many bank tellers. In my opinion, KB Bank has the best service. That's why many Koreans use KB Bank. That's all. Thank you for listening.","ko":"한국의 은행이요? 좋아요, KB은행에 대해 말해 줄게요. KB은행은 수원에 있어요. 회사에서 걸어서 5분쯤 걸려요. 거기에 가면 ATM과 은행 창구 직원들이 많이 있어요. 제 생각에는 KB은행의 서비스가 가장 좋아요. 그래서 많은 한국인이 KB은행을 이용해요. 이상이에요. 들어줘서 고마워요."},{"title":"인터넷 사용","text":"Okay. You wanna know what people do on the Internet? To be honest, they do tons of things. First, many Koreans like to do online shopping. That's because we have online shopping malls. And they give huge discounts and free delivery. Also, they like to play online games. It is an extremely popular activity in Korea. Lastly, we love watching movies and dramas. Well, that's all about what people do on the Internet.","ko":"좋아요. 사람들이 인터넷에서 뭘 하는지 알고 싶다고요? 솔직히 말하면 정말 많은 걸 해요. 첫째, 많은 한국인이 온라인 쇼핑을 좋아해요. 온라인 쇼핑몰이 있기 때문이에요. 게다가 큰 할인과 무료 배송을 해 줘요. 그리고 온라인 게임을 좋아해요. 한국에서 매우 인기 있는 활동이에요. 마지막으로, 우리는 영화와 드라마 보는 걸 좋아해요. 사람들이 인터넷에서 하는 일에 대한 얘기는 여기까지예요."},{"title":"핸드폰 기능","text":"Interesting. What I like most about my cell phone? You know, I have 3 things to tell you. To begin with, my favorite function of my phone is the camera. I love taking pictures thanks to my phone. So I take pictures every day. Second thing is online banking. With an online banking app, I don't need to go to the bank. Lastly, I like the speakers since I love listening to music. Okay, that's all.","ko":"흥미롭네요. 제 휴대폰에서 가장 좋아하는 기능이요? 세 가지가 있어요. 먼저, 제가 가장 좋아하는 기능은 카메라예요. 휴대폰 덕분에 사진 찍는 걸 좋아하고, 매일 사진을 찍어요. 두 번째는 온라인 뱅킹이에요. 모바일 뱅킹 앱이 있으면 은행에 갈 필요가 없어요. 마지막으로, 음악 듣는 걸 좋아해서 스피커도 좋아요. 이상이에요."},{"title":"재활용","text":"Let me tell you about recycling in Korea. You know, Korea has an organized recycling system. That's because we have many recycling centers. They are open 24/7, and making a membership card is free. When you go there, you can see many recycling bins. So you can recycle paper, plastic, glass, and more. Lastly, most Koreans do recycling at least once a week. That's all about recycling in Korea. Thank you.","ko":"한국의 재활용에 대해 말해 줄게요. 한국은 체계적인 재활용 시스템을 갖추고 있어요. 재활용 센터가 많기 때문이에요. 24시간 운영하고, 회원 카드도 무료로 만들 수 있어요. 거기에 가면 재활용 통이 많이 보여요. 그래서 종이, 플라스틱, 유리 등을 재활용할 수 있어요. 마지막으로, 대부분의 한국인은 일주일에 한 번 이상 재활용을 해요. 한국의 재활용에 대한 얘기는 여기까지예요. 고마워요."},{"title":"사람소개 (와이프)","text":"That's a great question. Let me tell you about my wife. Speaking of my wife, she is in her 30s and she works at Soomgo. You know, she is a very sensitive and active person. She likes to sleep a lot. Lastly, in my opinion, she is the most beautiful person I know of. Well, that's all about my wife.","ko":"좋은 질문이네요. 제 아내에 대해 말해 줄게요. 아내는 30대이고 숨고에서 일해요. 굉장히 예민하고 활동적인 사람이에요. 잠을 많이 자는 걸 좋아해요. 마지막으로, 제 생각에는 제가 아는 사람 중에 가장 아름다운 사람이에요. 제 아내에 대한 얘기는 여기까지예요."},{"title":"한국의 공휴일","text":"Holidays in Korea? I have 2 holidays to tell you. First one is Chuseok. Chuseok is Thanksgiving Day in Korea, and many Koreans have family gatherings. Also, they like to go to cafes and restaurants. Next is Seollal. People like to spend their time with their friends. So they go to the bar and hang out. You know, Chuseok is my favorite because spending time with my family is the most important thing in my life. Well, that's all about holidays in Korea. Thank you.","ko":"한국의 공휴일이요? 두 가지를 말해 줄게요. 첫 번째는 추석이에요. 추석은 한국의 추수감사절로, 많은 한국인이 가족 모임을 가져요. 그리고 카페와 식당에 가는 걸 좋아해요. 다음은 설날이에요. 사람들은 친구들과 시간을 보내는 걸 좋아해서 바에 가서 어울려요. 저는 가족과 시간을 보내는 게 인생에서 가장 중요하기 때문에 추석을 가장 좋아해요. 한국의 공휴일에 대한 얘기는 여기까지예요. 고마워요."},{"title":"한국의 패션","text":"That's a good question. Fashion styles in Korea? I think Koreans have a good sense of fashion. You know, many Koreans like to wear blue jeans. They have various kinds of styles and designs. Also, wearing a big T-shirt is a popular style too. Honestly, a tracksuit is my favorite because it is very comfortable. Well, that's all I can say about fashion styles in Korea.","ko":"좋은 질문이에요. 한국의 패션 스타일이요? 한국인들은 패션 감각이 좋다고 생각해요. 많은 한국인이 청바지 입는 걸 좋아해요. 다양한 스타일과 디자인이 있어요. 큰 티셔츠를 입는 것도 인기 있는 스타일이에요. 솔직히 말하면 편해서 트레이닝복을 가장 좋아해요. 한국의 패션 스타일에 대해 할 수 있는 얘기는 여기까지예요."},{"title":"한국의 계절날씨","text":"Okay, that's a good question. You wanna know about the weather and seasons in Korea? Well, spring and fall are getting shorter due to global warming. You know, summer in Korea is scorching hot and humid. So many people don't like outdoor activities. Lastly, it is winter. It is freezing cold and snowy. In my opinion, many Koreans like winter. And it's my favorite season because we love snowboarding. That's all. Thank you.","ko":"좋아요, 좋은 질문이에요. 한국의 날씨와 계절을 알고 싶다고요? 지구온난화 때문에 봄과 가을이 점점 짧아지고 있어요. 한국의 여름은 무척 덥고 습해요. 그래서 많은 사람이 야외 활동을 싫어해요. 마지막으로 겨울이에요. 몹시 춥고 눈이 와요. 제 생각에는 많은 한국인이 겨울을 좋아해요. 우리는 스노보드를 좋아하기 때문에 겨울이 제가 가장 좋아하는 계절이에요. 이상이에요. 고마워요."},{"title":"바에서 뭐하니","text":"What do I do at the bar? Okay. First, I usually go to the bar with my friends and grab a beer. Also, we like to play games, games like beer pong and darts. You know, losers have to pay for everything. Lastly, we listen to music and dance. Well, that's all.","ko":"바에서 뭐 하냐고요? 좋아요. 첫째, 보통 친구들과 바에 가서 맥주를 마셔요. 그리고 비어퐁이나 다트 같은 게임을 좋아해요. 지는 팀이 전부 계산해요. 마지막으로, 음악을 듣고 춤을 춰요. 이상이에요."},{"title":"공원에서 뭐하니","text":"What do I do at the park? Okay. First, I usually go to the park with my family on foot. You know, it is very close. And we like to catch up and talk, and we listen to music and rest. Lastly, we have a cup of coffee with some food and snacks. You know, I love spending time with my family at the park. That's all I do at the park. Thank you.","ko":"공원에서 뭐 하냐고요? 좋아요. 첫째, 보통 가족과 함께 걸어서 공원에 가요. 아주 가깝거든요. 그리고 서로 안부를 묻고 이야기하며 음악을 듣고 쉬어요. 마지막으로 커피와 음식, 간식을 먹어요. 가족과 공원에서 시간을 보내는 걸 정말 좋아해요. 공원에서 하는 일은 그게 다예요. 고마워요."},{"title":"콘서트 전후","text":"What do I do before and after the concert? Okay. Before the concert, I call my friend and we meet. When we meet, we go out and eat something. And after the concert, we usually go to a cafe and drink coffee. After that, we talk about the next concert. Okay, that's pretty much about it. Thanks.","ko":"콘서트 전후에 뭘 하냐고요? 좋아요. 콘서트 전에는 친구에게 전화해서 만나요. 만나면 밖에 나가서 뭘 먹어요. 콘서트 후에는 보통 카페에 가서 커피를 마셔요. 그다음에는 다음 콘서트에 대해 이야기해요. 대충 그런 거예요. 고마워요."},{"title":"음악 묘사","text":"Okay, you wanna know my favorite music? Sure. Speaking of my favorite music, I love K-pop, and my favorite singer is Park Hyo-shin. You know, he is one of the top singers in Korea. Also, I like the song called Snow Flower. It is one of my favorite songs. Lastly, in my opinion, I think he has an amazing voice. Okay, that's all about my favorite music.","ko":"제가 가장 좋아하는 음악을 알고 싶다고요? 좋아요. 제가 가장 좋아하는 음악은 K-pop이고, 가장 좋아하는 가수는 박효신이에요. 그는 한국 최고의 가수 중 한 명이에요. 그리고 '눈의 꽃'이라는 노래를 좋아하는데, 제가 가장 좋아하는 노래 중 하나예요. 마지막으로, 그는 정말 멋진 목소리를 가졌다고 생각해요. 제가 좋아하는 음악에 대한 얘기는 여기까지예요."},{"title":"음악 취향 변화","text":"Okay, that's interesting. Let me tell you about how my music taste changed. When I was young, Lee Seung-chul was a very popular singer. He was a ballad singer, and at that time, ballads were extremely popular. However, now I like dance music. And my favorite singer is aespa. They are a Korean idol girl group. I like their music because it makes me happy. Well, that's all about how my music taste changed.","ko":"흥미롭네요. 제 음악 취향이 어떻게 바뀌었는지 말해 줄게요. 어렸을 때는 이승철이 아주 인기 있는 가수였어요. 발라드 가수였고, 그때는 발라드가 엄청 인기 있었어요. 하지만 지금은 댄스 음악을 좋아해요. 가장 좋아하는 가수는 aespa예요. 한국의 아이돌 걸그룹이에요. 음악이 저를 행복하게 해 주기 때문에 좋아해요. 제 음악 취향 변화에 대한 얘기는 여기까지예요."},{"title":"건강 유지","text":"Okay, I got it. Well, I go to the gym every day to work out. I think exercise is very important. Also, I try to cut down on fast food. Lastly, I try to get 8 hours of sleep. So I usually go to bed before 10. Okay, that's all I do.","ko":"좋아요, 알겠어요. 저는 매일 헬스장에 가서 운동해요. 운동이 아주 중요하다고 생각해요. 그리고 패스트푸드를 줄이려고 노력해요. 마지막으로 8시간 자려고 노력해서 보통 10시 전에 잠자리에 들어요. 제가 하는 일은 그게 다예요."},{"title":"여행 준비물","text":"Okay, let me tell you what I take. You know, I always take a swimming suit when I travel, because I really enjoy swimming. Also, I take some food, like ramen and kimchi. Lastly, I take my Bluetooth speakers. That's because I love listening to music. Well, that's all I take.","ko":"제가 뭘 챙기는지 말해 줄게요. 여행 갈 때는 수영을 정말 좋아해서 항상 수영복을 챙겨요. 그리고 라면이나 김치 같은 음식도 챙겨요. 마지막으로 블루투스 스피커를 챙겨요. 음악 듣는 걸 좋아하기 때문이에요. 제가 챙기는 건 그게 다예요."},{"title":"집 묘사","text":"You wanna know where I live? Okay. I live in an apartment in Suwon City. My apartment has 3 bedrooms, 2 bathrooms, a kitchen, and a big living room. As you can imagine, you can see a big screen TV with a comfortable sofa. Lastly, I feel really good when I am at home. Well, that's all about my house.","ko":"제가 어디 사는지 알고 싶다고요? 좋아요. 저는 수원시의 아파트에 살아요. 침실 3개, 화장실 2개, 주방, 그리고 큰 거실이 있어요. 상상할 수 있듯이 편안한 소파와 큰 스크린 TV가 보여요. 마지막으로, 집에 있으면 정말 기분이 좋아요. 제 집에 대한 얘기는 여기까지예요."},{"title":"집의 변화","text":"Okay, let me tell you about how my house changed. In the past, I had a one-room in my house, and it was very small. However, now my house has 3 bedrooms and a huge living room where I watch TV. Plus, my house is very clean and well-maintained. That's because I live in an apartment. Yeah, that's all about how my house changed.","ko":"제 집이 어떻게 바뀌었는지 말해 줄게요. 예전에는 집에 원룸이 있었는데 아주 작았어요. 하지만 지금은 침실 3개와 TV를 보는 큰 거실이 있어요. 게다가 집이 아주 깨끗하고 잘 관리되어 있어요. 아파트에 살기 때문이에요. 제 집의 변화에 대한 얘기는 여기까지예요."},{"title":"첫 해외여행","text":"My first international trip? Okay. As I remember, when I was young, I went to Japan with my parents. You know, it was my first time, so I was very nervous. When we went there, we had a lot of delicious food. Especially, I really liked sushi. Ever since then, I usually eat sushi with my wife. Overall, I think the trip was very fun. Okay, that's all I remember.","ko":"첫 해외여행이요? 좋아요. 기억을 더듬어 보면, 어렸을 때 부모님과 일본에 갔어요. 처음이라서 아주 긴장됐어요. 거기에 가서 맛있는 음식을 많이 먹었어요. 특히 초밥을 정말 좋아했어요. 그 이후로 아내와 자주 초밥을 먹어요. 전반적으로 아주 즐거운 여행이었다고 생각해요. 기억나는 건 그게 다예요."},{"title":"첫 공원 방문","text":"First time I went to the park? Okay. As I recall, when I was 10, I went to the park with my dad. You know, the park had a baseball field. Actually, the park was the only place you could play baseball. When we went there, guess what? I met Park Chan-ho. Oh my gosh. Luckily, I took a picture with him. And I was extremely happy. Okay, thank you.","ko":"처음 공원에 갔을 때요? 기억을 되살려 보면, 열 살 때 아빠와 공원에 갔어요. 그 공원에는 야구장이 있었어요. 사실 야구를 할 수 있는 곳은 그 공원뿐이었어요. 거기에 갔는데, 상상해 보세요, 박찬호 선수를 만났어요. 세상에! 운 좋게도 그와 사진을 찍었어요. 정말 기뻤어요. 고마워요."},{"title":"기억나는 공연","text":"Okay, I have a good story to tell you. Well, it was last summer, I went to a PSY concert with my wife. You know, we are big fans of PSY. And his concerts are always fun and great. So when we went there, we sang and danced. To be honest, I have never seen my wife dance like that. You know, we really enjoyed the concert. Okay, that's all about my last concert experience.","ko":"재미있는 얘기를 해 줄게요. 지난 여름에 아내와 싸이 콘서트에 갔어요. 우리는 싸이의 열혈 팬이에요. 그의 콘서트는 항상 재미있고 훌륭해요. 거기에 가서 우리는 노래하고 춤을 췄어요. 솔직히 아내가 그렇게 춤추는 건 처음 봤어요. 정말 콘서트를 즐겼어요. 지난 콘서트 경험에 대한 얘기는 여기까지예요."},{"title":"기억나는 해변","text":"Okay. You know, it was last month, I went to Gyeongpo Beach with my son. That's because my son loves fireworks. Surprisingly, there was a huge fireworks event. My son was having fun. Honestly, I was really happy to see my son having fun. After that, we had a delicious dinner. It was a great experience. Okay, that's all I remember.","ko":"지난달에 아들과 경포대 해변에 갔어요. 아들이 불꽃놀이를 좋아하기 때문이에요. 놀랍게도 큰 불꽃놀이 행사가 있었어요. 아들이 신나게 놀았어요. 아들이 즐거워하는 모습을 보니 정말 행복했어요. 그 후에 맛있는 저녁을 먹었어요. 좋은 경험이었어요. 기억나는 건 그게 다예요."},{"title":"처음 인터넷 사용","text":"When I was young, maybe around 8, I went to a PC room with my friend. Actually, he took me there because it was my first time. We played an online game. At first, I didn't know how to play, but my friend helped me. It was really fun. I still remember that day. That's all about my experience.","ko":"어렸을 때, 여덟 살쯤에 친구와 PC방에 갔어요. 처음이어서 친구가 데려갔어요. 우리는 온라인 게임을 했어요. 처음에는 어떻게 하는지 몰랐는데 친구가 알려 줬어요. 정말 재미있었어요. 아직도 그날을 기억해요. 제 경험에 대한 얘기는 여기까지예요."},{"title":"인터넷 장애 경험","text":"Okay, that's interesting. You know, it was yesterday, I was working. It was very important for me because it was for my company. Suddenly, the Internet went down. Oh my gosh. You know, I was really nervous because I didn't save it. A few minutes later, the Internet came back on. Surprisingly, I didn't lose my work. Okay, I think that's all I can say about my experience. Thank you.","ko":"흥미롭네요. 어제 일이었는데, 일을 하고 있었어요. 회사 일이라 저에게 아주 중요한 일이었어요. 갑자기 인터넷이 끊겼어요. 세상에! 저장을 하지 않아서 정말 긴장했어요. 몇 분 뒤 인터넷이 다시 연결됐어요. 놀랍게도 작업한 내용을 잃지 않았어요. 제 경험에 대해 할 수 있는 얘기는 그게 다인 것 같아요. 고마워요."},{"title":"미용실 경험","text":"Special experience at a hair salon. Well, I believe it was 10 years ago, I went to a hair salon with my friend. You know, my friend's sister worked there. And luckily, I got a huge discount. Also, she gave me a coupon. I was very thankful and appreciated it. You know, I gave it to my mom, and she was happy. Okay, that's all.","ko":"미용실에서의 특별한 경험이요. 십 년 전쯤 친구와 미용실에 갔어요. 친구의 언니가 거기서 일하고 있었어요. 운 좋게도 큰 할인을 받았어요. 그리고 그 언니가 쿠폰도 줬어요. 정말 고맙고 감사했어요. 그 쿠폰을 엄마께 드렸더니 엄마가 좋아하셨어요. 이상이에요."},{"title":"오래된 친구","text":"Okay. I have a story to tell you. It was 5 years ago. I went to a park with my family. At that time, I met my old friend there, so I was really surprised. That's because he moved away, so I couldn't see him for a long time. So it was very special to me. Anyway, we talked about how we had been. That's all I can say about my experience.","ko":"얘기해 줄 게 있어요. 5년 전에 가족과 공원에 갔어요. 그때 거기서 오래된 친구를 만나서 정말 놀랐어요. 그 친구가 이사를 가서 오랫동안 볼 수 없었기 때문이에요. 그래서 저에게 아주 특별했어요. 어쨌든 우리는 그동안 어떻게 지냈는지 이야기했어요. 제 경험에 대한 얘기는 여기까지예요."},{"title":"지갑 분실","text":"Okay. I have a story to tell you. It was 5 years ago. I went to a concert with my wife. But then I realized later that I had lost my wallet. I was really stressed. So I looked around and checked my bag, but I couldn't find it. So after that, I had to cancel all my plans. Yeah, it was a really terrible experience.","ko":"얘기해 줄 게 있어요. 5년 전에 아내와 콘서트에 갔어요. 그런데 나중에 지갑을 잃어버린 걸 알았어요. 정말 스트레스를 받았어요. 주변을 찾아보고 가방도 확인했지만 찾을 수 없었어요. 그래서 그 후에는 계획을 모두 취소해야 했어요. 정말 끔찍한 경험이었어요."},{"title":"집에서의 역할","text":"Responsibility at home? Okay. My main responsibility is to protect my house and family. That's because family is the most important thing to me. Next one is to take care of my house. Last one is to bring in a lot of money, because I am the head of the family. That's all about my responsibility at home.","ko":"집에서의 책임이요? 제 주된 책임은 집과 가족을 지키는 거예요. 가족이 저에게 가장 중요하기 때문이에요. 다음은 집을 돌보는 것이고, 마지막은 가장으로서 돈을 많이 버는 거예요. 집에서의 역할에 대한 얘기는 여기까지예요."},{"title":"집에서 좋아하는 공간","text":"Okay, my favorite place at home? Okay. Let me tell you about my house. I live in an apartment, and my favorite place is my room. My room is simple but comfortable. I have a bed, a desk, and a chair. Especially, I like my bed because I can relax and sleep a lot. I usually spend a lot of time in my room, so it's my favorite space. That's all about my favorite space.","ko":"집에서 가장 좋아하는 곳이요? 제 집에 대해 말해 줄게요. 아파트에 살고, 가장 좋아하는 곳은 제 방이에요. 방은 단순하지만 편안해요. 침대, 책상, 의자가 있어요. 특히 침대에서 쉬고 잠을 많이 잘 수 있어서 침대를 좋아해요. 보통 방에서 많은 시간을 보내서 가장 좋아하는 공간이에요. 제가 좋아하는 공간에 대한 얘기는 여기까지예요."},{"title":"여행사 문의 (롤플레이)","text":"Hi, is this ABC Travel Agency? I have some questions. First, where is your office? In Suwon? Where in Suwon? In Yeongtong? Okay. Next, what are your business hours? 10 to 7? Okay. Lastly, how much are two tickets to Hawaii? $2,000? Any discounts? 20% with a Samsung card? Wow, I think that's a great deal. Okay, thank you for your help.","ko":"안녕하세요, ABC 여행사인가요? 질문이 좀 있어요. 첫째, 사무실이 어디에 있나요? 수원이요? 수원 어디요? 영통이요? 알겠어요. 다음으로 영업시간은 어떻게 되나요? 10시부터 7시까지요? 좋아요. 마지막으로 하와이행 티켓 두 장은 얼마인가요? 2,000달러요? 할인이 있나요? 삼성카드로 20%요? 와, 좋은 거래인 것 같아요. 도와주셔서 감사해요."},{"title":"여행문제 해결(롤플레이)","text":"Hi James, it's me, Jiun. I have something to tell you. Unfortunately, we are not able to go to Hawaii. So I would like to give you some options. First, why don't we go to Jeju Island? If you are interested, we can go this weekend. Or, you can come over to my house and have a BBQ party? Please let me know what's best for you.","ko":"안녕 제임스, 나 지원이야. 할 얘기가 있어. 안타깝게도 우리 하와이에 못 가게 됐어. 그래서 몇 가지 선택지를 줄게. 첫째, 제주도에 가는 건 어때? 관심 있으면 이번 주말에 갈 수 있어. 아니면 우리 집에 와서 바비큐 파티를 할까? 어떤 게 좋을지 알려 줘."},{"title":"여행문제 경험","text":"Okay, that's a good question. Well, as I remember, it was 5 years ago, I planned to go to Singapore with my wife. However, she caught a cold. I mean, it was very bad. So I had to call the travel agency and I got a full refund. Well, that's all I can say about my experience.","ko":"좋은 질문이에요. 기억을 더듬어 보면 5년 전에 아내와 싱가포르에 가려고 계획했어요. 그런데 아내가 감기에 걸렸어요. 아주 심하게 걸렸어요. 그래서 여행사에 전화해서 전액 환불받았어요. 제 경험에 대해 할 수 있는 얘기는 여기까지예요."},{"title":"집휴가 설명","text":"Okay, you wanna know what I do at home during my vacation? First, I usually call my friends to come over and have dinner. Also, I like to watch movies and dramas because I'm really tired from work, and I think it's a great way to relax. Lastly, playing online games helps me to socialize and interact with my friends. So I play online games. Okay, that's all about what I do at home during vacation.","ko":"휴가 동안 집에서 뭘 하는지 알고 싶다고요? 첫째, 보통 친구들을 불러 저녁을 먹어요. 그리고 일 때문에 피곤해서 영화와 드라마 보는 걸 좋아하는데, 스트레스를 푸는 좋은 방법이라고 생각해요. 마지막으로 온라인 게임을 하면 친구들과 어울리고 소통하는 데 도움이 돼서 온라인 게임을 해요. 휴가 동안 집에서 하는 일에 대한 얘기는 여기까지예요."},{"title":"집휴가 최근 묘사","text":"Last vacation at home? Okay. It was last month, I had an open house party because I just moved in. So I called my friends to come over. You know, we had so much delicious food, and we had a great time. I was really surprised because many of my friends brought presents. And my wife and I were extremely happy. Okay, that's all I can say about my last home vacation.","ko":"최근 집에서 보낸 휴가요? 지난달에 이사를 막 해서 집들이 파티를 열었어요. 그래서 친구들을 불렀어요. 맛있는 음식을 많이 먹고 즐거운 시간을 보냈어요. 많은 친구가 선물을 가져와서 정말 놀랐어요. 아내와 저는 정말 행복했어요. 최근 집휴가에 대해 할 수 있는 얘기는 여기까지예요."},{"title":"집휴가 특별한 경험","text":"Okay, special experience at home? Sure. As I remember, it was 2 years ago, I was watching TV. Suddenly, the power went out. Oh my gosh. I freaked out. I mean, it was so dark, and I couldn't see anything in front of me. Luckily, a few minutes later, the power came back on. So I was able to finish my favorite TV program. Okay, that's all.","ko":"집에서의 특별한 경험이요? 좋아요. 2년 전에 TV를 보고 있었는데 갑자기 정전됐어요. 세상에! 깜짝 놀랐어요. 너무 어두워서 앞이 아무것도 보이지 않았어요. 운 좋게도 몇 분 뒤 전기가 다시 들어왔어요. 그래서 좋아하는 TV 프로그램을 끝까지 볼 수 있었어요. 이상이에요."},{"title":"친구새폰 질문(롤플레이)","text":"Hi James. Wow, you got a new phone? That's great. First, where did you get it? Online? How much was it? $2,000? Any discounts? 20%? That's great. And what color did you buy? A white one? Nice. Lastly, what is your favorite feature? Camera? Oh, okay. Okay, James, thank you.","ko":"안녕 제임스. 와, 새 휴대폰을 샀다고? 멋지다. 첫째, 어디서 샀어? 온라인으로? 얼마였어? 2,000달러? 할인은? 20%? 좋네. 그리고 무슨 색으로 샀어? 흰색? 좋아. 마지막으로 가장 마음에 드는 기능은 뭐야? 카메라? 오, 알겠어. 제임스, 고마워."},{"title":"폰 교환/환불 (롤플레이)","text":"Hi, it's me, Jiun. I have a problem. You know, I just bought a new phone from you, but I realized later that I got the wrong model. So can I exchange it? If so, when can I pick it up? Today? Okay. Well, what time do you close? 9 p.m.? Okay, I will go right now. Thank you, see you later.","ko":"안녕하세요, 저 지원이에요. 문제가 있어요. 방금 새 휴대폰을 샀는데 나중에 잘못된 모델을 받은 걸 알았어요. 교환할 수 있을까요? 그러면 언제 찾으러 갈 수 있나요? 오늘이요? 좋아요. 몇 시에 문 닫나요? 오후 9시요? 좋아요, 지금 바로 갈게요. 고마워요, 나중에 봐요."},{"title":"휴대폰 파손 경험","text":"Problem I had with my phone? Okay. You know, it was last month, I was running and I dropped it. Oh my gosh, my screen was broken. And my phone didn't turn on. So I had to go to the service center. Luckily, I fixed it for free because I had a warranty. Lucky, right? Okay, that's all I remember.","ko":"휴대폰에 문제가 있었던 경험이요? 지난달에 뛰다가 휴대폰을 떨어뜨렸어요. 세상에! 화면이 깨졌어요. 게다가 전원이 켜지지 않았어요. 그래서 서비스 센터에 가야 했어요. 다행히 보증이 있어서 무료로 고쳤어요. 운이 좋았죠? 기억나는 건 그게 다예요."},{"title":"날씨의 변화","text":"Okay. You wanna know how the weather has changed in Korea? In the past, the seasons were very clear. Spring and fall were long and pleasant. However, these days, spring and fall are getting shorter because of global warming. Summer has become hotter, and winter has become colder. In my opinion, the weather has changed a lot, and it's becoming more extreme. That's all I can say about the weather change.","ko":"한국의 날씨가 어떻게 변했는지 알고 싶다고요? 예전에는 계절이 아주 뚜렷했어요. 봄과 가을이 길고 쾌적했어요. 하지만 요즘은 지구온난화 때문에 봄과 가을이 점점 짧아지고 있어요. 여름은 더워졌고 겨울은 추워졌어요. 제 생각에는 날씨가 많이 변했고 더 극단적으로 변하고 있어요. 날씨 변화에 대해 할 수 있는 얘기는 여기까지예요."},{"title":"오늘의 날씨","text":"Oh, today's weather? It's pretty nice today. It's not too hot and not too cold. The sky is clear, and there is a nice breeze. So it's a perfect day to go outside and take a walk. Actually, I like this kind of weather the most because it helps me relax. Yeah, that's all about today's weather.","ko":"오, 오늘 날씨요? 오늘은 꽤 좋아요. 너무 덥지도 않고 너무 춥지도 않아요. 하늘은 맑고 산들바람이 솔솔 불어요. 밖에 나가 산책하기 딱 좋은 날이에요. 사실 이런 날씨를 가장 좋아해요. 기분이 편안해지거든요. 오늘 날씨에 대한 얘기는 여기까지예요."},{"title":"친구 초대 문의 (롤플레이)","text":"Hi, it's me, Jiun. Thanks for inviting me. I have some questions. First, where is your house? Suwon? Where in Suwon? Oh, Yeongtong? That's good. And what time should I be there? 7 p.m.? Okay, that's great. Lastly, do you have a parking lot? Oh, really? That's good. Okay, thank you. See you then.","ko":"안녕, 나 지원이야. 초대해 줘서 고마워. 질문이 좀 있어. 첫째, 네 집이 어디야? 수원? 수원 어디? 아, 영통? 좋네. 그리고 몇 시에 가면 돼? 오후 7시? 알겠어, 좋아. 마지막으로 주차장 있어? 아, 정말? 다행이다. 고마워, 그때 봐."},{"title":"초대 취소 (롤플레이)","text":"Hi, it's me. I have something to tell you. Unfortunately, I don't think I can make it today. I caught a cold, so I need to go to the hospital. I'm really sorry. If you are okay, can we reschedule or meet another time? Please let me know what's best for you.","ko":"안녕, 나야. 할 얘기가 있어. 안타깝지만 오늘은 못 갈 것 같아. 감기에 걸려서 병원에 가야 해. 정말 미안해. 괜찮다면 일정을 다시 잡거나 다른 날 만날 수 있을까? 어떤 게 제일 좋은지 알려 줘."},{"title":"대중교통 묘사","text":"Okay, you wanna know about public transportation in Korea? Well, it is very convenient. First, many people use subways and buses. The subway is very fast and clean. Also, buses are cheap and easy to use. You know, many people take the subway to go to work or school. That's because the subway is on time. Well, that's all about public transportation in Korea.","ko":"한국의 대중교통에 대해 알고 싶다고요? 아주 편리해요. 첫째, 많은 사람이 지하철과 버스를 이용해요. 지하철은 빠르고 깨끗해요. 그리고 버스는 저렴하고 이용하기 쉬워요. 많은 사람이 출근하거나 등교할 때 지하철을 타요. 지하철이 제시간에 다니기 때문이에요. 한국의 대중교통에 대한 얘기는 여기까지예요."},{"title":"대중교통 변화","text":"Okay, let me tell you how transportation has changed. In the past, transportation was not very good. People used buses or walked. However, now it is much better. We have subways and fast trains, so it is more convenient now. Well, that's all about transportation changes.","ko":"교통이 어떻게 변했는지 말해 줄게요. 예전에는 교통이 그다지 좋지 않았어요. 사람들은 버스를 타거나 걸었어요. 하지만 지금은 훨씬 좋아졌어요. 지하철과 빠른 기차가 있어서 더 편리해요. 교통의 변화에 대한 얘기는 여기까지예요."},{"title":"대중교통 지각 경험","text":"Okay, I have a story to tell you. You know, it was last month, I took a bus to go to work. But there was heavy traffic. So the bus was very slow. I was stuck for a long time and I was late. Oh my gosh, I was really stressed. After that, I started leaving home earlier. Well, that's all about my experience.","ko":"얘기해 줄 게 있어요. 지난달에 버스를 타고 출근했어요. 그런데 차가 많이 막혔어요. 그래서 버스가 아주 느렸어요. 오랫동안 갇혀 있다가 지각했어요. 세상에! 정말 스트레스를 받았어요. 그 후로는 집에서 더 일찍 나가기 시작했어요. 제 경험에 대한 얘기는 여기까지예요."},{"title":"건강한 음식","text":"Okay, you wanna know about healthy food? Well, I try to eat healthy food every day. First, I usually eat chicken breast and eggs. Also, I eat vegetables and fruits. You know, they are good for my body. I think healthy food helps me stay fit. Well, that's all about healthy food.","ko":"건강한 음식에 대해 알고 싶다고요? 매일 건강한 음식을 먹으려고 해요. 첫째, 보통 닭가슴살과 달걀을 먹어요. 그리고 채소와 과일도 먹어요. 몸에 좋거든요. 건강한 음식이 건강을 유지하는 데 도움이 된다고 생각해요. 건강한 음식에 대한 얘기는 여기까지예요."},{"title":"외국 음식 시도","text":"Okay, that's a good question. You know, I have tried some foreign food before. It was last year, I went to an Italian restaurant with my friend. I tried pizza and pasta. It was very delicious. So I really enjoyed the meal. You know, it was a very interesting experience for me. Well, that's all about my eating experience.","ko":"좋은 질문이에요. 외국 음식을 먹어 본 적이 있어요. 작년에 친구와 이탈리안 레스토랑에 갔어요. 피자와 파스타를 먹어 봤는데 아주 맛있었어요. 그래서 식사를 정말 즐겼어요. 저에게 아주 흥미로운 경험이었어요. 제 식사 경험에 대한 얘기는 여기까지예요."},{"title":"커피숍의 변화","text":"Okay, let me tell you about how coffee shops have changed. When I was young, coffee shops were really small and only old people used them. However, now, coffee shops are much bigger, and many young people also use them. Some coffee shops have 3 floors. As you can imagine, on the first floor, you can see many kinds of food and drinks. On the second floor, there are many tables and chairs. On the top floor, there is a rooftop. Yeah, that's all about how coffee shops have changed.","ko":"커피숍이 어떻게 변했는지 말해 줄게요. 어렸을 때 커피숍은 정말 작았고 나이 드신 분들만 이용했어요. 하지만 지금은 커피숍이 훨씬 커졌고 젊은 사람들도 많이 이용해요. 어떤 커피숍은 3층으로 되어 있어요. 상상할 수 있듯이 1층에는 여러 가지 음식과 음료가 있고, 2층에는 테이블과 의자가 많아요. 꼭대기 층에는 루프탑이 있어요. 커피숍의 변화에 대한 얘기는 여기까지예요."},{"title":"핸드폰 활용","text":"Okay, you wanna know how I use my phone? Well, I usually use my phone in many ways. First, I play games because they are really fun. Also, I take pictures and listen to music with my phone. Lastly, I send messages and share posts on SNS. That's all about how I use my phone.","ko":"제가 휴대폰을 어떻게 쓰는지 알고 싶다고요? 여러 가지로 써요. 첫째, 게임이 재미있어서 게임을 해요. 그리고 사진을 찍고 음악을 들어요. 마지막으로 메시지를 보내고 SNS에 게시물을 공유해요. 제가 휴대폰을 쓰는 방법에 대한 얘기는 여기까지예요."},{"title":"핸드폰 구매 과정","text":"Okay, let me tell you how I chose my phone. Well, I wanted to buy a new phone last year. First, I searched online and watched some reviews. I also compared features. Lastly, I compared prices. That's because price is the most important thing. Yeah, that's all about how I chose my phone.","ko":"제가 휴대폰을 어떻게 골랐는지 말해 줄게요. 작년에 새 휴대폰을 사고 싶었어요. 첫째, 온라인에서 검색하고 후기 영상들을 봤어요. 기능도 비교했어요. 마지막으로 가격을 비교했어요. 가격이 가장 중요하기 때문이에요. 제가 휴대폰을 고른 과정에 대한 얘기는 여기까지예요."},{"title":"기억나는 통화","text":"Okay, I have a story to tell you. You know, it was last year, I got a phone call from my friend. He told me that he got a new job. It was really good news. I was very surprised and happy. So we talked for a long time. You know, it was a very memorable conversation for me. Well, that's all about my experience.","ko":"얘기해 줄 게 있어요. 작년에 친구에게서 전화가 왔어요. 친구가 새 직장을 구했다고 알려 줬어요. 정말 좋은 소식이었어요. 아주 놀랍고 기뻤어요. 그래서 우리는 오랫동안 이야기를 나눴어요. 저에게 아주 기억에 남는 통화였어요. 제 경험에 대한 얘기는 여기까지예요."},{"title":"가구의 변화","text":"Okay, let me tell you about how my furniture has changed. When I was young, I didn't have any furniture. That's because I didn't have money. However, now I earn a lot of money, so I have my own house and my own room. So, I have a lot of furniture, like a bed, a desk, and a chair. Yeah, that's all about how my furniture has changed.","ko":"제 가구가 어떻게 변했는지 말해 줄게요. 어렸을 때는 가구가 하나도 없었어요. 돈이 없었기 때문이에요. 하지만 지금은 돈을 많이 벌어서 내 집과 내 방이 있어요. 그래서 침대, 책상, 의자 같은 가구가 많아요. 제 가구의 변화에 대한 얘기는 여기까지예요."},{"title":"최근 해변 방문","text":"Okay, let me tell you about my last experience at the beach. It was two years ago. I went to the beach with my friends. We had a lot of seafood. It was really good. And we enjoyed swimming and running. Also, we took pictures and just relaxed. Lastly, we listened to music and talked for a long time. It was very fun and memorable. Well, that's all about my experience.","ko":"최근 해변에 다녀온 경험을 말해 줄게요. 2년 전에 친구들과 해변에 갔어요. 해산물을 많이 먹었는데 정말 맛있었어요. 수영도 하고 달리기도 하며 즐겼어요. 사진도 찍고 그냥 쉬기도 했어요. 마지막으로 음악을 듣고 오랫동안 이야기했어요. 아주 재미있고 기억에 남았어요. 제 경험에 대한 얘기는 여기까지예요."},{"title":"미용실에서 뭐해","text":"Okay, let me tell you about what I do at a hair salon. I usually go to a hair salon to get a haircut. Actually, that's all I do there, so I don't have much to say. Sometimes, I go there with my wife and just wait for her. But honestly, I don't go to a hair salon very often. Yeah, that's all I can say about what I do at a hair salon.","ko":"미용실에서 뭘 하는지 말해 줄게요. 저는 보통 머리를 자르러 미용실에 가요. 사실 거기서 하는 건 그것뿐이라 할 얘기가 별로 없어요. 가끔 아내와 같이 가서 기다리기만 해요. 솔직히 미용실에 자주 가는 편은 아니에요. 미용실에서 하는 일에 대해 할 수 있는 얘기는 여기까지예요."},{"title":"가구변화","text":"Okay, let me tell you about how my furniture changed. In my house, I had a sofa, but I used it for a long time, so it was broken. So I bought a new sofa. Also, I bought a dining table because I didn't have one before. These pieces of furniture were quite expensive, but I was very satisfied with them. Yeah, that's all I can say about my furniture changes.","ko":"제 가구가 어떻게 변했는지 말해 줄게요. 집에 소파가 있었는데 오래 써서 고장이 났어요. 그래서 새 소파를 샀어요. 그리고 예전에 없던 식탁도 샀어요. 이 가구들은 꽤 비쌌지만 아주 만족했어요. 제 가구 변화에 대해 할 수 있는 얘기는 여기까지예요."},{"title":"호텔 묘사","text":"Oh, a hotel? Sure. Let me tell you about Lotte Hotel, which is in Seoul. It is a tall and nice building, and it takes about 1 hour by car from my house. As you can imagine, there is a huge lobby on the first floor. Also, you can see a restaurant and a swimming pool. In my opinion, the rooms are very clean and comfortable. Well, that's all about my hotel.","ko":"오, 호텔이요? 좋아요. 서울에 있는 롯데호텔에 대해 말해 줄게요. 높고 멋진 건물이고 집에서 차로 1시간쯤 걸려요. 상상할 수 있듯이 1층에 커다란 로비가 있어요. 그리고 레스토랑과 수영장도 볼 수 있어요. 제 생각에는 객실이 아주 깨끗하고 편안해요. 제 호텔에 대한 얘기는 여기까지예요."},{"title":"호텔 경험","text":"Okay, I have a good story to tell you. It was last summer, I stayed at a hotel in Jeju with my family. You know, the hotel was very big and clean. When we arrived, the staff welcomed us with a smile. Also, we enjoyed the swimming pool and the buffet dinner. Honestly, I was really happy to spend time with my family there. It was a great experience. Okay, that's all I remember.","ko":"재미있는 얘기를 해 줄게요. 지난 여름에 가족과 제주의 한 호텔에 묵었어요. 호텔은 아주 크고 깨끗했어요. 도착했을 때 직원들이 미소로 맞이해 줬어요. 그리고 수영장과 뷔페 저녁을 즐겼어요. 솔직히 거기서 가족과 시간을 보내는 게 정말 행복했어요. 좋은 경험이었어요. 기억나는 건 그게 다예요."},{"title":"호텔 문제 (롤플레이)","text":"Hi, this is Jiun in room 502. I have a problem. You know, the air conditioner in my room is not working. Also, my room is too noisy. So can I change my room? If so, when can I move? Right now? Okay. Well, what time is check-out? 11 a.m.? Okay. Thank you for your help.","ko":"안녕하세요, 502호 지원입니다. 문제가 있어요. 객실 에어컨이 작동하지 않고, 방이 너무 시끄러워요. 방을 바꿀 수 있을까요? 그러면 언제 옮길 수 있나요? 지금이요? 좋아요. 체크아웃은 몇 시인가요? 오전 11시요? 도와주셔서 감사해요."},{"title":"병원 방문 경험","text":"Okay, that's a good question. Well, as I remember, it was last month, I went to the hospital with a bad cold. You know, I had a high fever, so I felt terrible. When I got there, the doctor checked me carefully. Luckily, he said it was just a cold. Then he gave me some medicine. After that, I went home and rested. Well, that's all I can say about my experience.","ko":"좋은 질문이에요. 기억을 더듬어 보면 지난달에 심한 감기로 병원에 갔어요. 고열이 있어서 몹시 힘들었어요. 병원에 도착하자 의사 선생님이 꼼꼼히 진찰해 주셨어요. 다행히 그냥 감기라고 하셨어요. 그리고 약을 주셨어요. 그 후에 집에 가서 쉬었어요. 제 경험에 대해 할 수 있는 얘기는 여기까지예요."},{"title":"병원 문의 (롤플레이)","text":"Hi, is this Suwon Hospital? I have some questions. First, where is your hospital? In Yeongtong? Where in Yeongtong? Okay. Next, what are your business hours? 9 to 6? Okay. Lastly, can I make an appointment for today? 3 p.m.? That's great. How much is it? 10,000 won? Okay, thank you for your help.","ko":"안녕하세요, 수원병원인가요? 질문이 있어요. 첫째, 병원이 어디에 있나요? 영통이요? 영통 어디요? 알겠어요. 다음으로 운영 시간은 어떻게 되나요? 9시부터 6시까지요? 좋아요. 마지막으로 오늘 예약할 수 있나요? 오후 3시요? 좋아요. 진료비는 얼마인가요? 10,000원이요? 도와주셔서 감사해요."},{"title":"집안일","text":"Okay, you wanna know about housework? Well, I usually do housework at home. First, I clean the living room and my room every weekend. Also, I do the dishes after dinner. Lastly, I take out the trash every evening. You know, my wife helps me a lot, so we share the housework. Well, that's all about housework.","ko":"집안일이요? 저는 보통 집에서 집안일을 해요. 첫째, 주말마다 거실과 제 방을 청소해요. 그리고 저녁 식사 후에 설거지를 해요. 마지막으로 매일 저녁 쓰레기를 버려요. 아내가 많이 도와줘서 집안일을 나눠서 해요. 집안일에 대한 얘기는 여기까지예요."},{"title":"가전제품 변화","text":"Okay, let me tell you about how home appliances have changed. In the past, we had a small TV and a simple washing machine. However, now we have a big smart TV and a robot cleaner. Also, we have a dishwasher, so we don't wash dishes by hand. These appliances are very convenient. Yeah, that's all about how home appliances have changed.","ko":"가전제품이 어떻게 변했는지 말해 줄게요. 예전에는 작은 TV와 단순한 세탁기가 있었어요. 하지만 지금은 큰 스마트 TV와 로봇청소기가 있어요. 식기세척기도 있어서 손으로 설거지를 하지 않아요. 이런 가전제품은 아주 편리해요. 가전제품의 변화에 대한 얘기는 여기까지예요."},{"title":"한국의 지형","text":"Okay, you wanna know about the geography of Korea? Well, Korea is a small country, but it has many mountains. First, about 70 percent of Korea is covered with mountains. Also, we have long rivers, like the Han River. You know, Korea is surrounded by the sea on three sides. In my opinion, the scenery is very beautiful. Well, that's all about the geography of Korea.","ko":"한국의 지형을 알고 싶다고요? 한국은 작은 나라이지만 산이 많아요. 첫째, 한국의 약 70퍼센트가 산으로 덮여 있어요. 그리고 한강 같은 긴 강도 있어요. 한국은 삼면이 바다로 둘러싸여 있어요. 제 생각에는 경치가 아주 아름다워요. 한국의 지형에 대한 얘기는 여기까지예요."},{"title":"국내여행","text":"Oh, a trip in Korea? Okay, let me tell you about Jeju Island. When it comes to Jeju Island, it takes about 1 hour by plane from Seoul. Also, when you go there, you can see a beautiful beach and a big mountain. In my opinion, Jeju Island is a good place to visit. That's why I go there every summer. That's all. Okay, thank you.","ko":"오, 국내여행이요? 좋아요, 제주도에 대해 말해 줄게요. 제주도는 서울에서 비행기로 약 1시간 걸려요. 그리고 거기에 가면 아름다운 해변과 큰 산을 볼 수 있어요. 제 생각에는 제주도가 방문하기 좋은 곳이에요. 그렇기 때문에 매년 여름에 가요. 이상이에요. 네, 고마워요."},{"title":"영화 보기","text":"Okay, you wanna know about watching movies? Well, I usually watch movies at home. First, I watch movies with my wife on weekends. Also, I like action movies because they are exciting. You know, I also enjoy eating popcorn and snacks. Lastly, I think watching movies is a great way to relax. That's all about watching movies.","ko":"영화 보는 건 어때요? 보통 집에서 영화를 봐요. 첫째, 주말에 아내와 영화를 봐요. 그리고 액션 영화가 신나서 좋아해요. 팝콘과 간식 먹는 것도 즐겨요. 마지막으로 영화 보기는 스트레스를 푸는 좋은 방법이라고 생각해요. 영화 보기에 대한 얘기는 여기까지예요."},{"title":"세대별 인터넷 비교","text":"Okay, let me tell you how different generations use the Internet. Young people use the Internet all day. First, they like to watch short videos and play games. Also, they use social media to talk with friends. However, older people use it for different reasons. You know, they use it to read the news. In my opinion, young people use the Internet much faster. Well, that's all about how generations use the Internet.","ko":"세대가 인터넷을 어떻게 다르게 쓰는지 말해 줄게요. 젊은 사람들은 하루 종일 인터넷을 써요. 첫째, 짧은 영상 보기와 게임을 좋아해요. 그리고 SNS로 친구들과 이야기해요. 하지만 나이 든 사람들은 다른 이유로 인터넷을 써요. 뉴스를 읽으려고 이용해요. 제 생각에는 젊은 사람들이 인터넷을 훨씬 빠르게 써요. 세대별 인터넷 활용에 대한 얘기는 여기까지예요."}];
+
+const LS_SCRIPTS = 'opic_scripts';
+const LS_MEM = 'opic_memorized';
 
 // State
 let scripts = [];
 let speed = 0.8;
 let currentIdx = -1;
 let isPlaying = false;
-let loopOn = false;
+let cardLoop = false;
+let continuous = false;
+let repeatAll = false;
+let playlist = [];
+let playlistPos = 0;
 let synth = window.speechSynthesis;
 let utter = null;
 let progressInterval = null;
@@ -262,88 +268,150 @@ let startTime = 0;
 let estDuration = 0;
 let editingIdx = -1;
 let deferredInstall = null;
+let viewMode = 'all';        // all | hide-en | hide-ko
+let memFilter = 'all';       // all | todo | done
+let searchQ = '';
+let memorized = new Set();   // titles
+let openTitles = new Set();
+let peekTitles = new Set();
 
 // Storage
-function loadScripts() {
-  try {
-    const saved = localStorage.getItem('opic_scripts');
-    scripts = saved ? JSON.parse(saved) : [...DEFAULT_SCRIPTS];
-  } catch { scripts = [...DEFAULT_SCRIPTS]; }
-}
 function saveScripts() {
-  localStorage.setItem('opic_scripts', JSON.stringify(scripts));
+  try { localStorage.setItem(LS_SCRIPTS, JSON.stringify(scripts)); } catch (e) {}
+}
+function saveMem() {
+  try { localStorage.setItem(LS_MEM, JSON.stringify([...memorized])); } catch (e) {}
+}
+function loadMemorized() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(LS_MEM) || '[]');
+    if (Array.isArray(arr)) memorized = new Set(arr.filter(x => typeof x === 'string'));
+  } catch (e) { memorized = new Set(); }
+}
+function loadScripts() {
+  const defaults = DEFAULT_SCRIPTS.map(s => ({ title: s.title, text: s.text, ko: s.ko || '' }));
+  let saved = null;
+  try {
+    const raw = localStorage.getItem(LS_SCRIPTS);
+    if (raw) saved = JSON.parse(raw);
+  } catch (e) { saved = null; }
+  if (!Array.isArray(saved) || saved.length === 0) { scripts = defaults; return; }
+
+  const byTitle = new Map(DEFAULT_SCRIPTS.map(d => [d.title, d]));
+  let upgraded = 0;
+  const merged = [];
+  saved.forEach(item => {
+    if (!item || typeof item.title !== 'string' || typeof item.text !== 'string') return;
+    const d = byTitle.get(item.title);
+    let ko = typeof item.ko === 'string' ? item.ko : '';
+    if (!ko.trim() && d && d.ko) { ko = d.ko; upgraded++; }
+    merged.push({ title: item.title, text: item.text, ko });
+  });
+  scripts = merged.length ? merged : defaults;
+  if (upgraded > 0) {
+    saveScripts();
+    setTimeout(() => showToast(`한국어 해석 ${upgraded}개를 자동으로 채웠어요`), 600);
+  }
+}
+
+// Utils
+function escHtml(t) {
+  return String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // Voice: pick best English voice
 function getBestVoice() {
   const voices = synth.getVoices();
   const preferred = [
-    'Google US English','Samantha','Alex','Karen','Daniel',
-    'Microsoft Zira','Microsoft David','en-US','en_US'
+    'Google US English', 'Samantha', 'Alex', 'Karen', 'Daniel',
+    'Microsoft Zira', 'Microsoft David', 'en-US', 'en_US'
   ];
   for (const name of preferred) {
     const v = voices.find(v => v.name.includes(name) || v.lang === name);
     if (v) return v;
   }
-  return voices.find(v => v.lang.startsWith('en')) || voices[0];
+  return voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0];
 }
 
 // TTS
-function speak(idx) {
-  stopAll(false);
-  currentIdx = idx;
-  isPlaying = true;
-  updateCardState(idx);
-
-  utter = new SpeechSynthesisUtterance(scripts[idx].text);
-  utter.lang = 'en-US';
-  utter.rate = speed;
-  utter.pitch = 1.05;
-
-  const setVoice = () => {
-    const v = getBestVoice();
-    if (v) utter.voice = v;
-    synth.speak(utter);
-    startProgressBar(idx);
-  };
-
-  if (synth.getVoices().length === 0) {
-    synth.addEventListener('voiceschanged', setVoice, {once:true});
-  } else {
-    setVoice();
+function openCardByIndex(idx, scroll) {
+  const card = document.querySelector(`.card[data-idx="${idx}"]`);
+  if (!card) return;
+  const key = scripts[idx].title;
+  if (!card.classList.contains('open')) {
+    card.classList.add('open');
+    openTitles.add(key);
   }
-
-  utter.onend = () => {
-    if (loopOn && currentIdx === idx) {
-      setTimeout(() => speak(idx), 300);
-    } else {
-      stopAll(false);
-    }
-  };
-  utter.onerror = () => stopAll(false);
+  if (scroll) {
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { card.scrollIntoView(); }
+  }
 }
 
-function stopAll(resetLoop = true) {
+function speak(idx) {
+  if (!scripts[idx]) return;
   synth.cancel();
   clearInterval(progressInterval);
-  if (resetLoop) loopOn = false;
-  isPlaying = false;
-  const prev = currentIdx;
-  currentIdx = -1;
-  if (prev >= 0) updateCardState(prev);
-  document.querySelectorAll('.card').forEach(c => {
-    c.classList.remove('playing');
-    const pp = c.querySelector('.play-pause-btn');
-    if (pp) pp.textContent = '▶';
-    const fill = c.querySelector('.progress-bar-fill');
-    if (fill) fill.style.width = '0%';
-    const time = c.querySelector('.progress-time');
-    if (time) time.textContent = '';
-    if (resetLoop) {
-      const lb = c.querySelector('.loop-btn');
-      if (lb) lb.classList.remove('on');
+  currentIdx = idx;
+  isPlaying = true;
+  openCardByIndex(idx, continuous);
+  updateAllCardStates();
+
+  const myUtter = new SpeechSynthesisUtterance(scripts[idx].text);
+  utter = myUtter;
+  myUtter.lang = 'en-US';
+  myUtter.rate = speed;
+  myUtter.pitch = 1.05;
+
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    if (currentIdx !== idx || !isPlaying) return;
+    const v = getBestVoice();
+    if (v) myUtter.voice = v;
+    synth.speak(myUtter);
+    startProgressBar(idx);
+  };
+  if (synth.getVoices().length === 0) {
+    synth.addEventListener('voiceschanged', start, { once: true });
+    setTimeout(start, 800);
+  } else {
+    start();
+  }
+
+  myUtter.onend = () => {
+    if (currentIdx !== idx || !isPlaying) return;
+    clearInterval(progressInterval);
+    if (continuous) {
+      advancePlaylist();
+    } else if (cardLoop) {
+      setTimeout(() => { if (isPlaying && currentIdx === idx && cardLoop) speak(idx); }, 350);
+    } else {
+      stopAll(true);
     }
-  });
+  };
+  myUtter.onerror = () => {
+    if (currentIdx !== idx) return;
+    if (continuous) { advancePlaylist(); }
+    else { stopAll(true); }
+  };
+}
+
+function stopAll(reset) {
+  if (reset === undefined) reset = true;
+  synth.cancel();
+  clearInterval(progressInterval);
+  isPlaying = false;
+  if (reset) {
+    continuous = false;
+    cardLoop = false;
+    playlist = [];
+    playlistPos = 0;
+  }
+  currentIdx = -1;
+  updateAllCardStates();
 }
 
 function startProgressBar(idx) {
@@ -352,10 +420,11 @@ function startProgressBar(idx) {
   estDuration = (wordCount / (speed * 150)) * 60 * 1000;
   startTime = Date.now();
 
-  const card = document.querySelector(`[data-idx="${idx}"]`);
+  const card = document.querySelector(`.card[data-idx="${idx}"]`);
   if (!card) return;
   const fill = card.querySelector('.progress-bar-fill');
   const time = card.querySelector('.progress-time');
+  if (fill) fill.style.width = '0%';
 
   progressInterval = setInterval(() => {
     const elapsed = Date.now() - startTime;
@@ -367,49 +436,172 @@ function startProgressBar(idx) {
 }
 
 function updateCardState(idx) {
-  const card = document.querySelector(`[data-idx="${idx}"]`);
+  const card = document.querySelector(`.card[data-idx="${idx}"]`);
   if (!card) return;
+  const active = isPlaying && currentIdx === idx;
+  card.classList.toggle('playing', active);
   const pp = card.querySelector('.play-pause-btn');
-  if (isPlaying && currentIdx === idx) {
-    card.classList.add('playing');
-    if (pp) pp.textContent = '⏸';
-  } else {
-    card.classList.remove('playing');
-    if (pp) pp.textContent = '▶';
+  if (pp) pp.textContent = active ? '⏸' : '▶';
+  const lb = card.querySelector('.loop-btn');
+  if (lb) lb.classList.toggle('on', active && cardLoop && !continuous);
+}
+
+function updateAllCardStates() {
+  document.querySelectorAll('.card').forEach(c => {
+    const i = Number(c.dataset.idx);
+    const active = isPlaying && currentIdx === i;
+    c.classList.toggle('playing', active);
+    const pp = c.querySelector('.play-pause-btn');
+    if (pp) pp.textContent = active ? '⏸' : '▶';
+    const lb = c.querySelector('.loop-btn');
+    if (lb) lb.classList.toggle('on', active && cardLoop && !continuous);
+    if (!active) {
+      const fill = c.querySelector('.progress-bar-fill');
+      if (fill) fill.style.width = '0%';
+      const time = c.querySelector('.progress-time');
+      if (time) time.textContent = '';
+    }
+  });
+  refreshPlayButtons();
+}
+
+function refreshPlayButtons() {
+  const cBtn = document.getElementById('continuousBtn');
+  if (cBtn) {
+    const playing = continuous && isPlaying;
+    cBtn.textContent = playing ? '⏸ 정지' : '▶ 연속 재생';
+    cBtn.classList.toggle('on', playing);
+    cBtn.classList.toggle('primary', !playing);
+  }
+  const rBtn = document.getElementById('repeatBtn');
+  if (rBtn) {
+    rBtn.textContent = repeatAll ? '↺ 반복 켬' : '↺ 반복';
+    rBtn.classList.toggle('on', repeatAll);
   }
 }
 
-// Render
-function renderCards(filter = '') {
-  const grid = document.getElementById('grid');
-  const q = filter.toLowerCase();
-  grid.innerHTML = '';
-  let count = 0;
+function advancePlaylist() {
+  if (!continuous) return;
+  if (playlistPos + 1 < playlist.length) {
+    playlistPos++;
+    const next = playlist[playlistPos];
+    if (scripts[next]) { speak(next); return; }
+    advancePlaylist();
+  } else if (repeatAll) {
+    playlistPos = 0;
+    if (playlist.length && scripts[playlist[0]]) { speak(playlist[0]); }
+    else { stopAll(true); }
+  } else {
+    stopAll(true);
+    showToast('연속 재생 완료 🎉');
+  }
+}
 
+function startContinuous() {
+  const sel = getVisibleIndices();
+  if (!sel.length) { showToast('재생할 주제가 없어요'); return; }
+  continuous = true;
+  cardLoop = false;
+  playlist = sel.slice();
+  playlistPos = 0;
+  showToast(`▶ ${playlist.length}개 주제 연속 재생`);
+  speak(playlist[0]);
+}
+
+// Filters
+function getVisibleIndices() {
+  const q = searchQ.trim().toLowerCase();
+  const out = [];
   scripts.forEach((s, i) => {
-    if (q && !s.title.toLowerCase().includes(q) && !s.text.toLowerCase().includes(q)) return;
-    count++;
+    const mem = memorized.has(s.title);
+    if (memFilter === 'todo' && mem) return;
+    if (memFilter === 'done' && !mem) return;
+    if (q) {
+      const hay = (s.title + ' ' + s.text + ' ' + (s.ko || '')).toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    out.push(i);
+  });
+  return out;
+}
+
+function refreshHeader() {
+  const total = scripts.length;
+  const memCount = scripts.filter(s => memorized.has(s.title)).length;
+  const stat = document.getElementById('memStat');
+  if (stat) stat.innerHTML = `✅ <b>${memCount}</b>/${total}`;
+  const vis = getVisibleIndices().length;
+  const bar = document.getElementById('countBar');
+  if (bar) bar.textContent = `표시 ${vis}개 / 전체 ${total}개 · 외움 ${memCount}개 · 미암기 ${total - memCount}개`;
+  refreshPlayButtons();
+}
+
+function updateSubtitle() {
+  const el = document.getElementById('subtitle');
+  if (!el) return;
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요';
+}
+
+// Render
+function renderCards() {
+  const grid = document.getElementById('grid');
+  const vis = getVisibleIndices();
+  const hideMode = viewMode !== 'all';
+  grid.innerHTML = '';
+
+  if (!vis.length) {
+    const msg = memFilter === 'done'
+      ? '아직 외운 주제가 없어요.<br>카드의 ⬜ 를 눌러 외움 체크를 해보세요.'
+      : (memFilter === 'todo' ? '모든 주제를 외웠어요! 🎉' : '조건에 맞는 주제가 없어요.');
+    grid.innerHTML = `<div class="empty-state">${msg}</div>`;
+  }
+
+  vis.forEach(i => {
+    const s = scripts[i];
+    const key = s.title;
+    const mem = memorized.has(key);
+    const open = openTitles.has(key);
+    const peek = peekTitles.has(key);
+    const hasKo = !!(s.ko && s.ko.trim());
+    const enMasked = viewMode === 'hide-en' && !peek;
+    const koMasked = viewMode === 'hide-ko' && !peek && hasKo;
+
     const card = document.createElement('div');
-    card.className = 'card';
+    card.className = 'card' + (mem ? ' memorized' : '') + (open ? ' open' : '');
     card.dataset.idx = i;
     card.innerHTML = `
       <div class="card-header" onclick="toggleCard(${i})">
-        <span class="card-num">${i+1}</span>
-        <span class="card-title">${s.title}</span>
+        <span class="card-num">${i + 1}</span>
+        <span class="card-title">${escHtml(s.title)}</span>
+        <button class="mem-btn${mem ? ' done' : ''}" onclick="toggleMemorized(event,${i})" aria-label="외움 표시" title="외움 표시">${mem ? '✅' : '⬜'}</button>
         <span class="card-status"></span>
         <span class="card-chevron">⌄</span>
       </div>
       <div class="card-body">
-        <p class="script-text">${escHtml(s.text)}</p>
+        ${hideMode ? `<div class="hint-row"><button class="hint-btn${peek ? ' active' : ''}" onclick="togglePeek(event,${i})">${peek ? '🙈 다시 가리기' : '👁️ 살짝 보기'}</button></div>` : ''}
+        <div class="blk en-blk${enMasked ? ' masked' : ''}" data-blk="en">
+          <div class="blk-label">🇺🇸 ENGLISH</div>
+          <p class="script-text en-text">${escHtml(s.text)}</p>
+          <div class="mask-box">🙈 영어 스크립트 가려짐<br>👁️ 살짝 보기로 확인</div>
+        </div>
+        <div class="blk ko-blk${koMasked ? ' masked' : ''}" data-blk="ko">
+          <div class="blk-label">🇰🇷 한국어 해석</div>
+          ${hasKo
+            ? `<p class="script-text ko-text">${escHtml(s.ko)}</p><div class="mask-box">🙈 한국어 해석 가려짐<br>👁️ 살짝 보기로 확인</div>`
+            : `<p class="script-text ko-text empty">한국어 해석이 아직 없어요. ✏️ 수정에서 추가할 수 있어요.</p>`}
+        </div>
         <div class="player">
           <button class="play-pause-btn" onclick="handlePlayPause(event,${i})">▶</button>
-          <button class="loop-btn ${loopOn && currentIdx===i ? 'on':''}" onclick="handleLoop(event,${i})" title="반복재생">↺</button>
+          <button class="loop-btn" onclick="handleLoop(event,${i})" title="이 카드 반복 재생">↺</button>
           <div class="progress-wrap">
             <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
             <span class="progress-time"></span>
           </div>
         </div>
         <div class="card-actions">
+          <button class="mem-action-btn${mem ? ' done' : ''}" onclick="toggleMemorized(event,${i})">${mem ? '✅ 외움' : '⬜ 외움'}</button>
           <button class="edit-btn" onclick="openEdit(event,${i})">✏️ 수정</button>
           <button class="del-btn" onclick="deleteScript(event,${i})">🗑 삭제</button>
         </div>
@@ -417,63 +609,177 @@ function renderCards(filter = '') {
     grid.appendChild(card);
   });
 
-  document.getElementById('countBar').textContent = `총 ${count}개 주제`;
-  if (currentIdx >= 0) updateCardState(currentIdx);
-}
-
-function escHtml(t) {
-  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if (currentIdx >= 0) {
+    const playing = document.querySelector(`.card[data-idx="${currentIdx}"]`);
+    if (playing) {
+      playing.classList.add('playing');
+      const pp = playing.querySelector('.play-pause-btn');
+      if (pp) pp.textContent = '⏸';
+    }
+  }
+  refreshHeader();
 }
 
 function toggleCard(i) {
-  const card = document.querySelector(`[data-idx="${i}"]`);
+  const card = document.querySelector(`.card[data-idx="${i}"]`);
   if (!card) return;
-  card.classList.toggle('open');
+  const key = scripts[i].title;
+  const isOpen = card.classList.toggle('open');
+  if (isOpen) openTitles.add(key); else openTitles.delete(key);
 }
 
+function togglePeek(e, i) {
+  e.stopPropagation();
+  const key = scripts[i].title;
+  if (peekTitles.has(key)) peekTitles.delete(key); else peekTitles.add(key);
+  renderCards();
+}
+
+function toggleMemorized(e, i) {
+  e.stopPropagation();
+  const key = scripts[i].title;
+  const nowMem = !memorized.has(key);
+  if (nowMem) { memorized.add(key); showToast('✅ 외움으로 체크했어요'); }
+  else { memorized.delete(key); }
+  saveMem();
+
+  if ((memFilter === 'todo' && nowMem) || (memFilter === 'done' && !nowMem)) {
+    renderCards();
+    return;
+  }
+  const card = document.querySelector(`.card[data-idx="${i}"]`);
+  if (card) {
+    card.classList.toggle('memorized', nowMem);
+    const mb = card.querySelector('.mem-btn');
+    if (mb) { mb.classList.toggle('done', nowMem); mb.textContent = nowMem ? '✅' : '⬜'; }
+    const ab = card.querySelector('.mem-action-btn');
+    if (ab) { ab.classList.toggle('done', nowMem); ab.textContent = nowMem ? '✅ 외움' : '⬜ 외움'; }
+  }
+  refreshHeader();
+}
+
+// Playback handlers
 function handlePlayPause(e, i) {
   e.stopPropagation();
   if (isPlaying && currentIdx === i) {
-    stopAll(false);
+    stopAll(true);
   } else {
+    continuous = false;
+    cardLoop = false;
+    playlist = [];
+    playlistPos = 0;
     speak(i);
-    const card = document.querySelector(`[data-idx="${i}"]`);
-    if (card && !card.classList.contains('open')) card.classList.add('open');
   }
 }
 
 function handleLoop(e, i) {
   e.stopPropagation();
-  const btn = e.currentTarget;
-  if (currentIdx === i && isPlaying) {
-    loopOn = !loopOn;
-    btn.classList.toggle('on', loopOn);
+  if (isPlaying && currentIdx === i && !continuous) {
+    cardLoop = !cardLoop;
+    const lb = e.currentTarget;
+    if (lb) lb.classList.toggle('on', cardLoop);
   } else {
-    loopOn = true;
-    btn.classList.add('on');
+    continuous = false;
+    playlist = [];
+    playlistPos = 0;
+    cardLoop = true;
     speak(i);
-    const card = document.querySelector(`[data-idx="${i}"]`);
-    if (card && !card.classList.contains('open')) card.classList.add('open');
   }
 }
 
-// Speed
+function randomPick() {
+  const sel = getVisibleIndices();
+  if (!sel.length) { showToast('조건에 맞는 주제가 없어요'); return; }
+  let pool = sel.filter(i => i !== currentIdx);
+  if (!pool.length) pool = sel;
+  const idx = pool[Math.floor(Math.random() * pool.length)];
+  const key = scripts[idx].title;
+  openTitles.add(key);
+  peekTitles.delete(key);
+  renderCards();
+  const card = document.querySelector(`.card[data-idx="${idx}"]`);
+  if (card) {
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { card.scrollIntoView(); }
+  }
+  showToast(`🎲 ${idx + 1}. ${scripts[idx].title}`);
+}
+
+// Controls
+document.getElementById('modeBtns').addEventListener('click', e => {
+  const btn = e.target.closest('.seg-btn');
+  if (!btn) return;
+  viewMode = btn.dataset.mode;
+  peekTitles.clear();
+  document.querySelectorAll('#modeBtns .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  updateSubtitle();
+  renderCards();
+});
+
+document.getElementById('memFilterBtns').addEventListener('click', e => {
+  const btn = e.target.closest('.pill');
+  if (!btn) return;
+  memFilter = btn.dataset.filter;
+  document.querySelectorAll('#memFilterBtns .pill').forEach(b => b.classList.toggle('active', b === btn));
+  renderCards();
+});
+
 document.getElementById('speedBtns').addEventListener('click', e => {
   const btn = e.target.closest('.speed-btn');
   if (!btn) return;
   speed = parseFloat(btn.dataset.speed);
   document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  if (isPlaying) { const idx = currentIdx; stopAll(false); speak(idx); }
+  if (isPlaying) {
+    const idx = currentIdx;
+    stopAll(false);
+    if (idx >= 0) speak(idx);
+  }
 });
 
-// Search
 document.getElementById('searchInput').addEventListener('input', e => {
-  renderCards(e.target.value);
+  searchQ = e.target.value;
+  renderCards();
 });
 
-// Stop all
-document.getElementById('stopAllBtn').addEventListener('click', () => stopAll(true));
+document.getElementById('continuousBtn').addEventListener('click', () => {
+  if (continuous && isPlaying) {
+    stopAll(true);
+    showToast('⏹ 연속 재생 정지');
+  } else {
+    startContinuous();
+  }
+});
+
+document.getElementById('repeatBtn').addEventListener('click', () => {
+  repeatAll = !repeatAll;
+  refreshPlayButtons();
+  showToast(repeatAll ? '↺ 연속 재생 반복 켜짐' : '↺ 반복 꺼짐');
+});
+
+document.getElementById('randomBtn').addEventListener('click', randomPick);
+
+document.getElementById('stopAllBtn').addEventListener('click', () => {
+  stopAll(true);
+  showToast('⏹ 전체 정지');
+});
+
+// Reset defaults
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm(`기본 스크립트 ${DEFAULT_SCRIPTS.length}개로 복원할까요?\n추가·수정한 스크립트와 암기 표시가 모두 초기화됩니다.`)) return;
+  stopAll(true);
+  scripts = DEFAULT_SCRIPTS.map(s => ({ title: s.title, text: s.text, ko: s.ko || '' }));
+  memorized = new Set();
+  openTitles.clear();
+  peekTitles.clear();
+  searchQ = '';
+  document.getElementById('searchInput').value = '';
+  memFilter = 'all';
+  document.querySelectorAll('#memFilterBtns .pill').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  saveScripts();
+  saveMem();
+  renderCards();
+  showToast('🔄 기본 목록으로 복원했어요');
+});
 
 // Modal
 const modal = document.getElementById('modal');
@@ -482,6 +788,7 @@ function openAdd() {
   document.getElementById('modalTitle').textContent = '스크립트 추가';
   document.getElementById('fTitle').value = '';
   document.getElementById('fText').value = '';
+  document.getElementById('fKo').value = '';
   modal.classList.remove('hidden');
 }
 function openEdit(e, i) {
@@ -490,6 +797,7 @@ function openEdit(e, i) {
   document.getElementById('modalTitle').textContent = '스크립트 수정';
   document.getElementById('fTitle').value = scripts[i].title;
   document.getElementById('fText').value = scripts[i].text;
+  document.getElementById('fKo').value = scripts[i].ko || '';
   modal.classList.remove('hidden');
 }
 function closeModal() { modal.classList.add('hidden'); }
@@ -499,26 +807,38 @@ modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 document.getElementById('modalSave').addEventListener('click', () => {
   const t = document.getElementById('fTitle').value.trim();
   const txt = document.getElementById('fText').value.trim();
-  if (!t || !txt) { showToast('제목과 스크립트를 모두 입력해주세요'); return; }
+  const ko = document.getElementById('fKo').value.trim();
+  if (!t || !txt) { showToast('제목과 영어 스크립트를 모두 입력해주세요'); return; }
   if (editingIdx >= 0) {
-    scripts[editingIdx] = {title:t, text:txt};
+    const oldTitle = scripts[editingIdx].title;
+    if (oldTitle !== t) {
+      if (memorized.has(oldTitle)) { memorized.delete(oldTitle); memorized.add(t); saveMem(); }
+      if (openTitles.has(oldTitle)) { openTitles.delete(oldTitle); openTitles.add(t); }
+      if (peekTitles.has(oldTitle)) { peekTitles.delete(oldTitle); peekTitles.add(t); }
+    }
+    scripts[editingIdx] = { title: t, text: txt, ko };
     showToast('수정 완료!');
   } else {
-    scripts.push({title:t, text:txt});
+    scripts.push({ title: t, text: txt, ko });
     showToast('추가 완료!');
   }
   saveScripts();
   closeModal();
-  renderCards(document.getElementById('searchInput').value);
+  renderCards();
 });
 
 function deleteScript(e, i) {
   e.stopPropagation();
-  if (!confirm(`"${scripts[i].title}" 을(를) 삭제할까요?`)) return;
-  if (currentIdx === i) stopAll(true);
+  const s = scripts[i];
+  if (!confirm(`"${s.title}"을(를) 삭제할까요?`)) return;
+  if (currentIdx === i || continuous) stopAll(true);
+  else if (currentIdx > i) currentIdx--;
+  openTitles.delete(s.title);
+  peekTitles.delete(s.title);
+  if (memorized.has(s.title)) { memorized.delete(s.title); saveMem(); }
   scripts.splice(i, 1);
   saveScripts();
-  renderCards(document.getElementById('searchInput').value);
+  renderCards();
   showToast('삭제됐어요');
 }
 
@@ -561,13 +881,15 @@ if (isIos && !isInApp) {
 
 // Service Worker
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 // Init
 loadScripts();
+loadMemorized();
+updateSubtitle();
 renderCards();
-synth.getVoices(); // warm up
+if (synth) synth.getVoices(); // warm up
 </script>
 </body>
 </html>
