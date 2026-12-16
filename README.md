@@ -1,4 +1,4 @@
-# OPIc 57 Themes Master
+# OPIc 59 Themes Master
 
 OPIc 영어 스피킹 스크립트 연습 웹앱입니다. 주제별 스크립트를 열어 음성(TTS)으로 듣고, 재생 속도·반복 재생·검색을 쓸 수 있으며, 스크립트를 직접 추가·수정·삭제할 수 있습니다(브라우저 `localStorage`에 저장).
 
