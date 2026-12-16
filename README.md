@@ -9,7 +9,7 @@ OPIc 영어 스피킹 스크립트 연습 웹앱입니다. 주제별 스크립�
 
 | 파일 | 설명 |
 | --- | --- |
-| `index.html` | 앱 전체(HTML·CSS·JS·기본 스크립트 59개 포함) |
+| `index.html` | 앱 전체(HTML·CSS·JS·기본 스크립트 71개 포함) |
 | `manifest.json` | PWA 매니페스트 |
 | `sw.js` | 오프라인 캐시용 서비스 워커 |
 | `icon-192.png`, `icon-512.png` | 앱 아이콘 |
