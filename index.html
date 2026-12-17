@@ -388,15 +388,8 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <input type="text" id="fTitle" placeholder="예: 도서관" maxlength="40">
     </div>
     <div class="form-field">
-      <label>영어 스크립트</label>
+      <label for="fText">영어 스크립트</label>
       <textarea id="fText" placeholder="영어 스크립트를 입력하세요..."></textarea>
-    </div>
-    <div class="form-field">
-      <div class="ko-field-head">
-        <label for="fKo">한국어 해석 <span class="opt">(선택 · 비워두면 자동 번역)</span></label>
-        <button type="button" class="trans-btn" id="fKoTranslateBtn">✨ 자동 번역</button>
-      </div>
-      <textarea id="fKo" placeholder="비워두면 저장할 때 AI가 자동 번역해요. 직접 쓰고 싶으면 여기에 입력하세요."></textarea>
       <div class="trans-status" id="fKoStatus"></div>
     </div>
     <div class="modal-btns">
@@ -462,7 +455,7 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <h2>⚙️ AI 설정 (Gemini API)</h2>
       <button class="icon-x" id="aiHeaderClose" aria-label="닫기">✕</button>
     </div>
-    <p class="ai-desc">본인 Gemini API 키를 넣으면 <b>🤖 Gemini AI 정밀 평가</b>(점수·예상 OPIc 등급·피드백)와 <b>✨ 한국어 자동 번역</b>(영어 스크립트를 저장할 때 한국어 해석 자동 생성)을 쓸 수 있어요. 두 기능 모두 Gemini API 키가 필요합니다.</p>
+    <p class="ai-desc">본인 Gemini API 키를 넣으면 <b>🤖 Gemini AI 정밀 평가</b>(점수·예상 OPIc 등급·피드백)와 <b>✨ 자동 교정·번역</b>(스크립트를 저장할 때 영어 스펠·문법 교정과 한국어 1:1 직역을 자동으로 채움)을 쓸 수 있어요. 두 기능 모두 Gemini API 키가 필요합니다.</p>
     <div class="ai-status off" id="aiStatus"></div>
     <div class="form-field">
       <label>Gemini API 키</label>
@@ -805,9 +798,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v17';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v17';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v17';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v18';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v18';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v18';
 }
 
 // Render
@@ -1174,7 +1167,6 @@ function openAdd() {
   document.getElementById('modalTitle').textContent = '스크립트 추가';
   document.getElementById('fTitle').value = '';
   document.getElementById('fText').value = '';
-  document.getElementById('fKo').value = '';
   setSaveBtnBusy(false);
   refreshKoStatus();
   modal.classList.remove('hidden');
@@ -1186,7 +1178,6 @@ function openEdit(e, i) {
   document.getElementById('modalTitle').textContent = '스크립트 수정';
   document.getElementById('fTitle').value = scripts[i].title;
   document.getElementById('fText').value = scripts[i].text;
-  document.getElementById('fKo').value = scripts[i].ko || '';
   setSaveBtnBusy(false);
   refreshKoStatus();
   modal.classList.remove('hidden');
@@ -1236,9 +1227,9 @@ function setKoStatus(html, cls) {
 
 function refreshKoStatus() {
   if (getGeminiKey()) {
-    setKoStatus('✨ 한국어 칸을 비워두고 저장하면 저장할 때 AI가 자동으로 번역해요.', '');
+    setKoStatus('✨ 저장하면 AI가 영어 스펠·문법을 교정하고 문장별 1:1 직역까지 자동으로 채워줘요.', '');
   } else {
-    setKoStatus('🔑 Gemini API 키가 없어요. <button type="button" class="trans-link" onclick="openAiModal()">⚙️ AI 설정</button>에서 키를 넣으면 비워둔 한국어를 자동으로 번역해요.', 'warn');
+    setKoStatus('🔑 Gemini API 키가 없으면 영어만 저장돼요. <button type="button" class="trans-link" onclick="openAiModal()">⚙️ AI 설정</button>에서 키를 넣으면 저장할 때 영어 교정과 1:1 직역까지 자동으로 채워줘요.', 'warn');
   }
 }
 
@@ -1321,29 +1312,77 @@ async function callGeminiTranslate(key, englishText) {
   return ko;
 }
 
-// 모달의 ✨ 자동 번역 (저장 전에 미리 보고 고칠 수 있게)
-async function translateInModal() {
-  const btn = document.getElementById('fKoTranslateBtn');
-  const koEl = document.getElementById('fKo');
-  const txt = document.getElementById('fText').value.trim();
-  if (!txt) { showToast('영어 스크립트를 먼저 입력해 주세요'); return; }
-  const key = getGeminiKey();
-  if (!key) {
-    setKoStatus('🔑 Gemini API 키가 없어요. <button type="button" class="trans-link" onclick="openAiModal()">⚙️ AI 설정</button>에서 키를 넣은 뒤 다시 눌러 주세요.', 'warn');
-    openAiModal();
-    return;
-  }
-  if (koEl.value.trim() && !confirm('한국어 칸을 AI 번역으로 바꿀까요?')) return;
-  if (btn) { btn.disabled = true; btn.textContent = '✨ 번역 중...'; }
-  setKoStatus('✨ AI가 한국어로 번역하는 중이에요...', '');
+// 모달의 ✨ 자동 번역은 v18부터 저장 시 자동 처리로 통합됐다(카드의 ✨ AI 번역 생성은 유지).
+
+// 영어 비교용 정규화(공백·대소문자 차이만으로 '교정됨' 처리하지 않기 위함)
+function normEnForCompare(s) {
+  return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+// 저장 시 1회 호출: 영어 스펠·문법 교정 + 교정문 기준 문장별 1:1 직역
+async function callGeminiFixTranslate(key, englishText) {
+  const prompt = [
+    '너는 한국 OPIc 스터디 앱의 영어 교정가 겸 번역가야. 아래는 사용자가 직접 쓴 OPIc 답변 영어 스크립트야.',
+    '',
+    '1) 영어 교정:',
+    '- 스펠링 오류, 문법 오류, 명백히 어색한 표현만 자연스럽게 고친다.',
+    '- 사용자가 쓴 문장 구조, 문장 길이, 문장 개수와 순서, 말하기 톤(구어체), 내용, 고유명사는 그대로 유지한다.',
+    '- 더 좋아 보이게 하려고 문장을 통째로 다시 쓰거나 새 내용·새 표현을 넣지 않는다. 고칠 게 없으면 원문 그대로 둔다.',
+    '- 영어 원문의 줄바꿈이 있으면 교정문에서도 같은 구조를 유지한다.',
+    '',
+    '2) 한국어 1:1 직역 (교정된 영어 기준):',
+    '- 자연스러운 의역은 금지한다. 영어 문장 하나당 한국어 문장 하나로 1:1 직역해서, 영어 문장 구조와 단어 뜻이 바로 매칭되어 외우고 대조하기 쉬워야 한다.',
+    '- 문장 개수와 순서를 영어와 정확히 똑같이 맞춘다. 영어 문장 하나를 두 문장으로 나누거나 두 문장을 하나로 합치지 않는다.',
+    '- 말투는 친근한 구어체 존댓말(~요, ~어요, ~예요)로 쓴다.',
+    '- 질문은 질문 형태 그대로 옮긴다. 예: "Oh, my favorite beach?" → "오, 내가 가장 좋아하는 해변요?"',
+    '- First / Also / Lastly / In my opinion / That is because 같은 연결어는 원문 위치 그대로 "첫째" "또한" "마지막으로" "내 생각에는" "그것은 ~ 때문이에요"처럼 직역한다.',
+    '- 인명·지명·브랜드는 널리 쓰는 한국어 표기를 쓰고, 숫자·금액은 그대로 둔다.',
+    '- "That is all about ~", "Thank you for listening" 같은 마무리 표현도 빠뜨리지 말고 원문 문장 수만큼 옮긴다.',
+    '',
+    '출력은 아래 JSON 객체 하나만. 설명·머리말·마크다운 금지.',
+    '{"en": "교정한 영어 전체", "ko": "문장별 1:1 직역 한국어 전체"}',
+    '',
+    '영어 원문:',
+    englishText
+  ].join('\n');
+
+  const body = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.25, responseMimeType: 'application/json' }
+  };
+
+  let res;
   try {
-    koEl.value = await callGeminiTranslate(key, txt);
-    setKoStatus('✅ 번역을 채웠어요. 고쳐 쓴 뒤 저장해도 돼요.', 'ok');
-  } catch (err) {
-    setKoStatus('⚠️ ' + escHtml(err && err.message ? err.message : '번역하지 못했어요.'), 'err');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '✨ 자동 번역'; }
+    res = await fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    throw new Error('네트워크 오류로 AI 교정에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
   }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error(geminiErrorMessage(res, data));
+  const cand = data && data.candidates && data.candidates[0];
+  const textOut = cand && cand.content && Array.isArray(cand.content.parts)
+    ? cand.content.parts.map(p => p.text || '').join('') : '';
+  if (!textOut) {
+    const reason = data && data.promptFeedback && data.promptFeedback.blockReason;
+    throw new Error(reason ? 'Gemini가 교정을 거부했어요 (' + reason + ')' : 'Gemini 교정 응답이 비어 있어요.');
+  }
+  let parsed = null;
+  try { parsed = JSON.parse(textOut); } catch (e) {
+    const m = textOut.match(/\{[\s\S]*\}/);
+    if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) {} }
+  }
+  if (!parsed || typeof parsed !== 'object') throw new Error('AI 교정 결과를 읽지 못했어요.');
+  let en = String(parsed.en == null ? '' : parsed.en).trim();
+  en = en.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '').trim();
+  const ko = cleanTranslated(parsed.ko);
+  if (!en) throw new Error('AI 교정 영어가 비어 있어요.');
+  if (!ko) throw new Error('AI 직역 한국어가 비어 있어요.');
+  return { en, ko, changed: normEnForCompare(en) !== normEnForCompare(englishText) };
 }
 
 // 카드의 ✨ AI 번역 생성 (한국어가 빈 기존 카드)
@@ -1377,55 +1416,69 @@ async function saveScriptEntry() {
   if (modalSaving) return;
   const t = document.getElementById('fTitle').value.trim();
   const txt = document.getElementById('fText').value.trim();
-  let ko = document.getElementById('fKo').value.trim();
   if (!t || !txt) { showToast('제목과 영어 스크립트를 모두 입력해주세요'); return; }
 
-  const needTranslate = !ko;
+  const isEdit = editingIdx >= 0;
+  const old = isEdit ? scripts[editingIdx] : null;
   const key = getGeminiKey();
+  const enChanged = !isEdit || normEnForCompare(old.text || '') !== normEnForCompare(txt);
+  const koMissing = !isEdit || !String(old.ko || '').trim();
+  // 제목만 바꿨고 영어·한국어가 이미 있으면 AI를 부르지 않는다
+  const needsAi = !!key && (enChanged || koMissing);
+
+  let finalEn = txt;
+  let ko = isEdit ? (old.ko || '') : '';
+  let fixed = false;
   let translated = false;
   let failMsg = '';
 
-  if (needTranslate && key) {
-    setSaveBtnBusy(true, '✨ 번역 중...');
-    setKoStatus('✨ AI가 한국어로 번역하는 중이에요...', '');
+  if (needsAi) {
+    setSaveBtnBusy(true, '✨ 교정 중...');
+    setKoStatus('✨ AI가 영어 스펠·문법을 교정하고 1:1 직역을 만드는 중이에요...', '');
     try {
-      ko = await callGeminiTranslate(key, txt);
-      translated = true;
+      const out = await callGeminiFixTranslate(key, txt);
+      finalEn = out.en;
+      fixed = out.changed;
+      if (koMissing) { ko = out.ko; translated = true; }
     } catch (err) {
       failMsg = (err && err.message) ? err.message : '알 수 없는 오류';
     }
     setSaveBtnBusy(false);
   }
 
-  const isEdit = editingIdx >= 0;
   if (isEdit) {
-    const oldTitle = scripts[editingIdx].title;
+    const oldTitle = old.title;
     if (oldTitle !== t) {
       if (memorized.has(oldTitle)) { memorized.delete(oldTitle); memorized.add(t); saveMem(); }
       if (openTitles.has(oldTitle)) { openTitles.delete(oldTitle); openTitles.add(t); }
       if (peekTitles.has(oldTitle)) { peekTitles.delete(oldTitle); peekTitles.add(t); }
     }
-    scripts[editingIdx] = { title: t, text: txt, ko };
+    scripts[editingIdx] = { title: t, text: finalEn, ko };
   } else {
-    scripts.push({ title: t, text: txt, ko });
+    scripts.push({ title: t, text: finalEn, ko });
   }
   saveScripts();
   closeModal();
   openTitles.add(t);
   renderCards();
 
-  if (translated) showToast('저장 완료 · ✨ 한국어 번역도 함께 저장했어요');
-  else if (!needTranslate) showToast(isEdit ? '수정 완료!' : '추가 완료!');
-  else if (failMsg) {
+  if (failMsg) {
     showTransNotice();
-    showToast('영어만 저장했어요 · 번역 실패: ' + failMsg);
+    showToast('입력한 영어 그대로 저장했어요 · AI 교정 실패: ' + failMsg, 6000);
+  } else if (translated && fixed) {
+    showToast('✨ 영어 교정 + 1:1 직역 저장했어요');
+  } else if (translated) {
+    showToast('✨ 1:1 직역과 함께 저장했어요');
+  } else if (fixed) {
+    showToast('✨ 영어 스펠·문법을 교정해서 저장했어요');
+  } else if (!key && koMissing) {
+    showTransNotice();
+    showToast('영어만 저장했어요 · ⚙️ AI 설정에서 키를 넣으면 교정·직역돼요', 5000);
   } else {
-    showTransNotice();
-    showToast('영어만 저장했어요 · ⚙️ AI 설정에서 키를 넣으면 자동 번역돼요');
+    showToast(isEdit ? '수정 완료!' : '추가 완료!');
   }
 }
 
-document.getElementById('fKoTranslateBtn').addEventListener('click', translateInModal);
 const transNoticeBtn = document.getElementById('transNoticeAi');
 if (transNoticeBtn) transNoticeBtn.addEventListener('click', openAiModal);
 const transNoticeCloseBtn = document.getElementById('transNoticeClose');
@@ -2217,10 +2270,10 @@ function refreshAiStatus() {
   if (!st) return;
   if (k) {
     st.className = 'ai-status on';
-    st.textContent = '✅ API 키 저장됨 (' + maskKey(k) + ') — AI 평가·자동 번역을 사용할 수 있어요.';
+    st.textContent = '✅ API 키 저장됨 (' + maskKey(k) + ') — AI 평가·자동 교정·번역을 사용할 수 있어요.';
   } else {
     st.className = 'ai-status off';
-    st.textContent = '🔑 API 키 없음 — AI 평가·자동 번역을 하려면 Gemini API 키를 입력해 주세요.';
+    st.textContent = '🔑 API 키 없음 — AI 평가·자동 교정·번역을 하려면 Gemini API 키를 입력해 주세요.';
   }
 }
 function openAiModal() {
@@ -2242,16 +2295,10 @@ function saveAiKey() {
   refreshAiStatus();
   refreshExamModeChip();
   hideTransNotice();
-  showToast('🔑 Gemini 키 저장 완료 · AI 평가·자동 번역 사용 가능');
+  showToast('🔑 Gemini 키 저장 완료 · AI 평가·자동 교정·번역 사용 가능');
   closeAiModal();
-  // 스크립트 모달이 열려 있고 한국어가 비었으면 이어서 자동 번역
   const sm = document.getElementById('modal');
-  const koEl = document.getElementById('fKo');
-  const txtEl = document.getElementById('fText');
-  if (sm && !sm.classList.contains('hidden') && koEl && txtEl) {
-    refreshKoStatus();
-    if (!koEl.value.trim() && txtEl.value.trim()) translateInModal();
-  }
+  if (sm && !sm.classList.contains('hidden')) refreshKoStatus();
 }
 function deleteAiKey() {
   if (!getGeminiKey()) { showToast('저장된 키가 없어요'); return; }
