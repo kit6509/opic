@@ -780,9 +780,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v14';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v14';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v14';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v15';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v15';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v15';
 }
 
 // Render
@@ -1034,6 +1034,7 @@ function openAdd() {
   setSaveBtnBusy(false);
   refreshKoStatus();
   modal.classList.remove('hidden');
+  trackModalOpen('modal');
 }
 function openEdit(e, i) {
   e.stopPropagation();
@@ -1045,8 +1046,12 @@ function openEdit(e, i) {
   setSaveBtnBusy(false);
   refreshKoStatus();
   modal.classList.remove('hidden');
+  trackModalOpen('modal');
 }
-function closeModal() { modal.classList.add('hidden'); }
+function closeModal() {
+  modal.classList.add('hidden');
+  trackModalCloseFromUi('modal');
+}
 document.getElementById('openAddBtn').addEventListener('click', openAdd);
 document.getElementById('modalCancel').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
@@ -1284,13 +1289,85 @@ if (transNoticeCloseBtn) transNoticeCloseBtn.addEventListener('click', hideTrans
 
 // Toast
 let toastTimer;
-function showToast(msg) {
+function showToast(msg, ms) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2200);
 }
+
+// ================= ANDROID BACK BUTTON =================
+// 1) 모달이 열리면 history에 상태를 하나 쌓고, 뒤로가기(popstate)로는 앱을 닫지 않고 모달만 닫는다.
+// 2) 기본 화면에서 뒤로가기를 처음 누르면 2초 안에 한 번 더 눌러야 종료된다.
+const backModalStack = [];   // 열린 모달 이름 (아래 → 위)
+let backSkipPop = 0;         // 우리가 직접 history.back()한 횟수 — popstate에서 무시
+let backExitAt = 0;          // 기본 화면에서 마지막으로 뒤로가기를 막은 시각
+let backGuardTimer = 0;
+const BACK_EXIT_HINT = '한 번 더 누르면 종료돼요';
+const BACK_EXIT_WINDOW = 2000;
+
+function pushBackGuard() {
+  if (backModalStack.length) return;
+  if (history.state && (history.state.opicGuard || history.state.opicModal)) return;
+  try { history.pushState({ opicGuard: true }, ''); } catch (e) {}
+}
+
+function armBackGuard() {
+  clearTimeout(backGuardTimer);
+  backGuardTimer = setTimeout(pushBackGuard, BACK_EXIT_WINDOW + 50);
+}
+
+function currentHistoryModal() {
+  return (history.state && history.state.opicModal) || '';
+}
+
+function showModalElement(name) {
+  const el = document.getElementById(name);
+  if (el) el.classList.remove('hidden');
+}
+
+function hideModalElement(name) {
+  if (name === 'examModal') { exam.token++; stopExamMedia(); }
+  const el = document.getElementById(name);
+  if (el) el.classList.add('hidden');
+}
+
+function trackModalOpen(name) {
+  if (backModalStack.indexOf(name) >= 0) { showModalElement(name); return; }
+  backModalStack.push(name);
+  clearTimeout(backGuardTimer);
+  try { history.pushState({ opicModal: name }, ''); } catch (e) {}
+}
+
+function trackModalCloseFromUi(name) {
+  const i = backModalStack.lastIndexOf(name);
+  if (i < 0) return;
+  backModalStack.splice(i, 1);
+  if (currentHistoryModal() !== name) return;  // 이 모달의 히스토리 엔트리가 맨 위가 아니면 건드리지 않는다
+  backSkipPop++;
+  try { history.back(); } catch (e) { backSkipPop = Math.max(0, backSkipPop - 1); }
+}
+
+window.addEventListener('popstate', () => {
+  if (backSkipPop > 0) { backSkipPop--; pushBackGuard(); return; }  // 모달 버튼으로 닫으며 우리가 정리한 히스토리
+  const top = backModalStack[backModalStack.length - 1];
+  if (top) {
+    backModalStack.pop();
+    hideModalElement(top);                      // 녹음/인식 정리 포함
+    pushBackGuard();                            // 기본 화면으로 돌아왔으면 가드 다시 장전
+    return;
+  }
+  const now = Date.now();
+  if (now - backExitAt <= BACK_EXIT_WINDOW) {   // 2초 안에 한 번 더 → 그대로 뒤로 이동(종료)
+    backExitAt = 0;
+    clearTimeout(backGuardTimer);
+    return;
+  }
+  backExitAt = now;
+  showToast(BACK_EXIT_HINT, BACK_EXIT_WINDOW);
+  armBackGuard();
+});
 
 // PWA Install
 window.addEventListener('beforeinstallprompt', e => {
@@ -1655,6 +1732,7 @@ function openExamWith(idx) {
   exam.showKo = true;
   stopAll(true);
   document.getElementById('examModal').classList.remove('hidden');
+  trackModalOpen('examModal');
   refreshExamModeChip();
   resetExamAttempt();
   refreshExamScopeChips();
@@ -1732,6 +1810,7 @@ function closeExam() {
   exam.token++;
   stopExamMedia();
   document.getElementById('examModal').classList.add('hidden');
+  trackModalCloseFromUi('examModal');
 }
 
 function renderExamLive() {
@@ -2028,9 +2107,11 @@ function openAiModal() {
   document.getElementById('aiKeyInput').value = '';
   refreshAiStatus();
   aiModal.classList.remove('hidden');
+  trackModalOpen('aiModal');
 }
 function closeAiModal() {
   aiModal.classList.add('hidden');
+  trackModalCloseFromUi('aiModal');
 }
 function saveAiKey() {
   const inp = document.getElementById('aiKeyInput');
@@ -2109,6 +2190,10 @@ loadMemorized();
 updateSubtitle();
 renderCards();
 if (synth) synth.getVoices(); // warm up
+// 뒤로가기 대비: 현재 엔트리를 루트로 정리하고 가드 엔트리를 하나 쌓아 둔다
+// (모달이 열린 상태로 새로고침되면 모든 모달이 닫힌 기본 화면이므로 상태도 초기화)
+try { history.replaceState({ opicRoot: true }, ''); } catch (e) {}
+pushBackGuard();
 </script>
 </body>
 </html>
