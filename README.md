@@ -24,7 +24,7 @@ OPIc 영어 스피킹 스크립트 암기용 웹앱입니다. 70개 주제의 �
 | --- | --- |
 | `index.html` | 앱 전체(HTML·CSS·JS·기본 스크립트 70개 포함) |
 | `manifest.json` | PWA 매니페스트 |
-| `sw.js` | 네트워크 우선 + 오프라인 캐시 서비스 워커 (`opic-v12`) |
+| `sw.js` | 네트워크 우선 + 오프라인 캐시 서비스 워커 (`opic-v13`) |
 | `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 | `favicon.ico` | 파비콘 |
 

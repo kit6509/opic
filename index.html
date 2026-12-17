@@ -128,9 +128,11 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 
 /* EDIT / DELETE / MEMO */
 .card-actions{display:flex;gap:6px;margin-top:9px}
-.edit-btn,.del-btn,.mem-action-btn{flex:1;min-height:36px;padding:7px 4px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:inherit;white-space:nowrap}
+.edit-btn,.del-btn,.mem-action-btn,.exam-card-btn{flex:1;min-width:0;min-height:36px;padding:7px 4px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:inherit;white-space:nowrap}
 .mem-action-btn{background:var(--bg4);color:var(--txt2)}
 .mem-action-btn.done{background:rgba(34,197,94,.16);color:var(--green);border:1px solid rgba(34,197,94,.5)}
+.exam-card-btn{background:rgba(108,99,255,.18);color:#cfcaff;border:1px solid rgba(139,133,255,.6)}
+.exam-card-btn:active{transform:scale(.97)}
 .edit-btn{background:var(--bg4);color:var(--txt2)}
 .del-btn{background:transparent;color:var(--red);border:1px solid var(--red)}
 
@@ -187,6 +189,17 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 .icon-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);font-size:15px;cursor:pointer;flex-shrink:0;line-height:1;display:flex;align-items:center;justify-content:center;font-family:inherit}
 .icon-x:active{transform:scale(.94)}
 .exam-mode-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.exam-scope-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.scope-chip{min-height:34px;padding:6px 11px;border-radius:999px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s;display:inline-flex;align-items:center;gap:5px;line-height:1.2}
+.scope-chip:active{transform:scale(.96)}
+.scope-chip.active{background:rgba(108,99,255,.24);border-color:var(--accent);color:#fff}
+.scope-chip:disabled{opacity:.4;cursor:default}
+.scope-count{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--bg4);color:var(--txt2)}
+.scope-chip.active .scope-count{background:rgba(108,99,255,.5);color:#fff}
+.exam-mark-row{display:flex;margin-top:12px}
+.exam-mark-btn{flex:1;min-height:46px;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid rgba(34,197,94,.6);background:rgba(34,197,94,.16);color:#86efac;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .15s}
+.exam-mark-btn:active{transform:scale(.98)}
+.exam-mem-done{flex:1;text-align:center;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.08);color:#86efac;font-size:13px;font-weight:700}
 .mode-chip{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);line-height:1.3}
 .mode-chip.ai{background:rgba(108,99,255,.16);border-color:var(--accent);color:#cfcaff}
 .mini-btn{min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s}
@@ -372,12 +385,18 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 <div class="modal-overlay hidden" id="examModal">
   <div class="modal exam-modal">
     <div class="exam-head">
-      <h2>🎯 외운 항목 말하기 검사</h2>
+      <h2>🎯 스크립트 말하기 검사</h2>
       <button class="icon-x" id="examClose" aria-label="닫기">✕</button>
     </div>
     <div class="exam-mode-row">
       <span class="mode-chip" id="examModeChip">🔑 Gemini API 키를 먼저 입력해 주세요</span>
       <button class="mini-btn" id="examOpenAiSettings">⚙️ AI 설정</button>
+    </div>
+    <div class="exam-scope-row" id="examScopeRow" role="group" aria-label="검사 대상 선택">
+      <button class="scope-chip" id="examScopeSingle" data-scope="single" aria-pressed="false" onclick="setExamScope('single')" style="display:none">📌 이 카드</button>
+      <button class="scope-chip" id="examScopeDone" data-scope="done" aria-pressed="false" onclick="setExamScope('done')">✅ 외움 랜덤 <span class="scope-count" id="examScopeDoneCount">0</span></button>
+      <button class="scope-chip" id="examScopeTodo" data-scope="todo" aria-pressed="false" onclick="setExamScope('todo')">⬜ 미암기 랜덤 <span class="scope-count" id="examScopeTodoCount">0</span></button>
+      <button class="scope-chip" id="examScopeAll" data-scope="all" aria-pressed="false" onclick="setExamScope('all')">📚 전체 랜덤 <span class="scope-count" id="examScopeAllCount">0</span></button>
     </div>
     <div class="ai-cta" id="examAiCta">
       <div class="ai-cta-title">🤖 AI 정밀 채점 켜기 <span class="ai-cta-sub">(Gemini API 키 입력)</span></div>
@@ -735,9 +754,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v12';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v12';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v12';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v13';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v13';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v13';
 }
 
 // Render
@@ -798,6 +817,7 @@ function renderCards() {
         </div>
         <div class="card-actions">
           <button class="mem-action-btn${mem ? ' done' : ''}" onclick="toggleMemorized(event,${i})">${mem ? '✅ 외움' : '⬜ 외움'}</button>
+          <button class="exam-card-btn" onclick="openExamForCard(event,${i})" title="이 스크립트로 말하기 검사">🎯 검사</button>
           <button class="edit-btn" onclick="openEdit(event,${i})">✏️ 수정</button>
           <button class="del-btn" onclick="deleteScript(event,${i})">🗑 삭제</button>
         </div>
@@ -1304,6 +1324,8 @@ const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + 
 
 let exam = {
   idx: -1,
+  scope: 'done',            // done | todo | all | single
+  singleIdx: -1,            // 카드의 🎯 검사로 열었을 때 해당 카드 인덱스
   showKo: true,
   recording: false,
   mediaRecorder: null,
@@ -1511,14 +1533,94 @@ function memorizedIndices() {
   return out;
 }
 
-function openExam() {
-  const pool = memorizedIndices();
-  if (!pool.length) {
-    showToast('먼저 ✅ 외움 체크한 항목을 1개 이상 만들어 주세요!');
-    return;
+// 검사 대상 풀: done(외움) | todo(미암기) | all(전체) | single(카드 지정)
+function examIndicesForScope(scope) {
+  if (scope === 'single') return (exam.singleIdx >= 0 && scripts[exam.singleIdx]) ? [exam.singleIdx] : [];
+  const out = [];
+  scripts.forEach((s, i) => {
+    const mem = memorized.has(s.title);
+    if (scope === 'done' && !mem) return;
+    if (scope === 'todo' && mem) return;
+    out.push(i);
+  });
+  return out;
+}
+
+function pickExamIndex(pool, avoidIdx) {
+  let cand = pool;
+  if (avoidIdx >= 0 && pool.length > 1) {
+    const rest = pool.filter(i => i !== avoidIdx);
+    if (rest.length) cand = rest;
   }
-  const idx = pool[Math.floor(Math.random() * pool.length)];
+  return cand[Math.floor(Math.random() * cand.length)];
+}
+
+function refreshExamScopeChips() {
+  const total = scripts.length;
+  const doneCount = scripts.filter(s => memorized.has(s.title)).length;
+  const counts = { done: doneCount, todo: total - doneCount, all: total };
+  const singleBtn = document.getElementById('examScopeSingle');
+  if (singleBtn) {
+    singleBtn.style.display = exam.singleIdx >= 0 ? '' : 'none';
+    singleBtn.classList.toggle('active', exam.scope === 'single');
+    singleBtn.setAttribute('aria-pressed', exam.scope === 'single' ? 'true' : 'false');
+  }
+  [['done', 'examScopeDone', 'examScopeDoneCount'], ['todo', 'examScopeTodo', 'examScopeTodoCount'], ['all', 'examScopeAll', 'examScopeAllCount']].forEach(([sc, id, cid]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    const n = counts[sc];
+    const c = document.getElementById(cid);
+    if (c) c.textContent = n;
+    const active = exam.scope === sc;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.disabled = (n === 0 && !active);
+  });
+  const otherBtn = document.getElementById('examOtherBtn');
+  if (otherBtn) otherBtn.style.display = exam.scope === 'single' ? 'none' : '';
+}
+
+function openExam() {
+  if (!scripts.length) { showToast('검사할 스크립트가 없어요'); return; }
+  exam.singleIdx = -1;
+  let scope = (exam.scope === 'single') ? 'done' : exam.scope;
+  if (scope !== 'all' && !examIndicesForScope(scope).length) {
+    const fallback = (scope === 'done') ? 'todo' : 'done';
+    if (examIndicesForScope(fallback).length) scope = fallback;
+    else scope = 'all';
+  }
+  const switched = scope !== exam.scope;
+  exam.scope = scope;
+  const pool = examIndicesForScope(scope);
+  if (!pool.length) { showToast('검사할 항목이 없어요'); return; }
+  const idx = pickExamIndex(pool, -1);
   openExamWith(idx);
+  if (switched && scope !== 'done') {
+    showToast(scope === 'todo' ? '외움 항목이 없어 미암기 항목으로 검사해요' : '전체 항목 중에서 검사해요');
+  }
+}
+
+function openExamForCard(e, idx) {
+  if (e) e.stopPropagation();
+  if (!scripts[idx]) return;
+  exam.scope = 'single';
+  exam.singleIdx = idx;
+  openExamWith(idx);
+}
+
+function setExamScope(scope) {
+  if (scope === 'single' && exam.singleIdx < 0) return;
+  const pool = examIndicesForScope(scope);
+  if (!pool.length) { showToast('검사할 항목이 없어요'); return; }
+  const oldIdx = exam.idx;
+  exam.scope = scope;
+  const idx = pickExamIndex(pool, scope === 'single' ? -1 : oldIdx);
+  exam.idx = idx;
+  exam.showKo = true;
+  resetExamAttempt();
+  refreshExamScopeChips();
+  renderExamTopic();
+  if (scope !== 'single') showToast((scope === 'done' ? '✅ 외움 랜덤' : scope === 'todo' ? '⬜ 미암기 랜덤' : '📚 전체 랜덤') + ': ' + scripts[idx].title);
 }
 
 function openExamWith(idx) {
@@ -1528,6 +1630,7 @@ function openExamWith(idx) {
   document.getElementById('examModal').classList.remove('hidden');
   refreshExamModeChip();
   resetExamAttempt();
+  refreshExamScopeChips();
   renderExamTopic();
 }
 
@@ -1837,12 +1940,47 @@ async function gradeExam() {
   micBtn.disabled = false;
 
   let html = '';
-  if (aiResult) html = renderEvalCard(aiResult);
+  if (aiResult) html = renderEvalCard(aiResult) + renderExamMarkRow();
   else html = '<div class="eval-error">⚠️ AI 평가 실패: ' + escHtml(aiError) + '</div>';
 
   const res = document.getElementById('examResult');
   res.innerHTML = html;
   try { res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+function renderExamMarkRow() {
+  const s = scripts[exam.idx];
+  if (!s) return '';
+  if (memorized.has(s.title)) {
+    return '<div class="exam-mark-row" id="examMarkRow"><span class="exam-mem-done">✅ 이미 외움 처리된 스크립트예요</span></div>';
+  }
+  return '<div class="exam-mark-row" id="examMarkRow"><button class="exam-mark-btn" id="examMarkMemBtn" onclick="markExamMemorized()">✅ 외움으로 표시</button></div>';
+}
+
+function markExamMemorized() {
+  const s = scripts[exam.idx];
+  if (!s) return;
+  const key = s.title;
+  if (memorized.has(key)) return;
+  memorized.add(key);
+  saveMem();
+  showToast('✅ 외움으로 체크했어요');
+  if (memFilter === 'todo') {
+    renderCards();
+  } else {
+    const card = document.querySelector(`.card[data-idx="${exam.idx}"]`);
+    if (card) {
+      card.classList.add('memorized');
+      const mb = card.querySelector('.mem-btn');
+      if (mb) { mb.classList.add('done'); mb.textContent = '✅'; }
+      const ab = card.querySelector('.mem-action-btn');
+      if (ab) { ab.classList.add('done'); ab.textContent = '✅ 외움'; }
+    }
+    refreshHeader();
+  }
+  const row = document.getElementById('examMarkRow');
+  if (row) row.outerHTML = '<div class="exam-mark-row" id="examMarkRow"><span class="exam-mem-done">✅ 외움으로 표시했어요</span></div>';
+  refreshExamScopeChips();
 }
 
 // --- AI settings modal ---
@@ -1911,8 +2049,9 @@ document.getElementById('examKoBtn').addEventListener('click', () => {
   renderExamTopic();
 });
 document.getElementById('examOtherBtn').addEventListener('click', () => {
-  const pool = memorizedIndices().filter(i => i !== exam.idx);
-  if (!pool.length) { showToast('외움 체크한 다른 주제가 없어요'); return; }
+  if (exam.scope === 'single') return;
+  const pool = examIndicesForScope(exam.scope).filter(i => i !== exam.idx);
+  if (!pool.length) { showToast('다른 주제가 없어요'); return; }
   const idx = pool[Math.floor(Math.random() * pool.length)];
   exam.idx = idx;
   exam.showKo = true;
