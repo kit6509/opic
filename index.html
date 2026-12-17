@@ -793,9 +793,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v20';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v20';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v20';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v21';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v21';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v21';
 }
 
 // Render
@@ -1228,6 +1228,17 @@ function refreshKoStatus() {
   }
 }
 
+const TRANS_NOTICE_DEFAULT = (document.querySelector('#transNotice .trans-notice-txt') || {}).innerHTML || '';
+function resetTransNotice() {
+  const el = document.querySelector('#transNotice .trans-notice-txt');
+  if (el) el.innerHTML = TRANS_NOTICE_DEFAULT;
+}
+// 토스트를 없앤 대신 저장 실패 같은 안내는 상단 인라인 배너에 남긴다
+function setTransNotice(html) {
+  const el = document.querySelector('#transNotice .trans-notice-txt');
+  if (el && html) el.innerHTML = html;
+  showTransNotice();
+}
 function showTransNotice() {
   const n = document.getElementById('transNotice');
   if (n) n.classList.add('show');
@@ -1403,7 +1414,8 @@ async function generateKoForCard(e, i) {
     showToast('✨ 한국어 번역을 채웠어요');
   } catch (err) {
     if (btn) { btn.disabled = false; btn.textContent = '✨ AI 번역 생성'; }
-    showToast('번역 실패: ' + (err && err.message ? err.message : '알 수 없는 오류'));
+    setTransNotice('⚠️ <b>AI 번역에 실패했어요.</b> 잠시 후 카드의 <b>✨ AI 번역 생성</b>으로 다시 시도해 주세요.<br>' +
+      escHtml(err && err.message ? err.message : '알 수 없는 오류'));
   }
 }
 
@@ -1411,7 +1423,10 @@ async function saveScriptEntry() {
   if (modalSaving) return;
   const t = document.getElementById('fTitle').value.trim();
   const txt = document.getElementById('fText').value.trim();
-  if (!t || !txt) { showToast('제목과 영어 스크립트를 모두 입력해주세요'); return; }
+  if (!t || !txt) {
+    setKoStatus('⚠️ ' + (!t ? '주제 이름을' : '영어 스크립트를') + ' 입력해 주세요.', 'err');
+    return;
+  }
 
   const isEdit = editingIdx >= 0;
   const old = isEdit ? scripts[editingIdx] : null;
@@ -1460,19 +1475,16 @@ async function saveScriptEntry() {
   renderCards();
 
   if (failMsg) {
-    showTransNotice();
-    showToast('입력한 영어 그대로 저장했어요 · AI 교정 실패: ' + failMsg, 6000);
-  } else if (translated && fixed) {
-    showToast('✨ 영어 교정 + 1:1 직역 저장했어요');
+    setTransNotice('⚠️ <b>AI 영어 교정에 실패했어요.</b> 입력한 영어 그대로 저장했어요.' +
+      (ko ? '' : ' 카드의 <b>✨ AI 번역 생성</b>으로 다시 시도할 수 있어요.') +
+      '<br>' + escHtml(failMsg));
   } else if (translated) {
-    showToast('✨ 1:1 직역과 함께 저장했어요');
-  } else if (fixed) {
-    showToast('✨ 영어 스펠·문법을 교정해서 저장했어요');
-  } else if (!key && koMissing) {
+    hideTransNotice();
+  }
+
+  if (!failMsg && !translated && !fixed && !key && koMissing) {
+    resetTransNotice();
     showTransNotice();
-    showToast('영어만 저장했어요 · ⚙️ AI 설정에서 키를 넣으면 교정·직역돼요', 5000);
-  } else {
-    showToast(isEdit ? '수정 완료!' : '추가 완료!');
   }
 }
 
