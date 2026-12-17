@@ -793,9 +793,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v19';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v19';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v19';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v20';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v20';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v20';
 }
 
 // Render
@@ -1434,7 +1434,9 @@ async function saveScriptEntry() {
       const out = await callGeminiFixTranslate(key, txt);
       finalEn = out.en;
       fixed = out.changed;
-      if (koMissing) { ko = out.ko; translated = true; }
+      // 영어가 바뀌었으면 직역도 함께 새로 만들어 1:1 짝을 유지한다
+      ko = out.ko;
+      translated = true;
     } catch (err) {
       failMsg = (err && err.message) ? err.message : '알 수 없는 오류';
     }
