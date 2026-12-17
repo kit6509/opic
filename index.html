@@ -820,7 +820,7 @@ function renderCards() {
       <div class="card-header" onclick="toggleCard(${i})">
         <span class="card-num">${i + 1}</span>
         <span class="card-title">${escHtml(s.title)}</span>
-        <button class="mem-btn${mem ? ' done' : ''}" onclick="notifyAutoMemOnly(event)" aria-label="외움 상태 (검사 85점 이상 자동)" title="🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요" aria-disabled="true">${mem ? '✅' : '⬜'}</button>
+        <button class="mem-btn${mem ? ' done' : ''}" onclick="notifyAutoMemOnly(event)" aria-label="외움 상태 (검사 85점 이상 자동)" title="🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요" data-readonly="true">${mem ? '✅' : '⬜'}</button>
         <span class="card-status"></span>
         <span class="card-chevron">⌄</span>
       </div>
@@ -846,7 +846,7 @@ function renderCards() {
           </div>
         </div>
         <div class="card-actions">
-          <button class="mem-action-btn${mem ? ' done' : ''}" onclick="notifyAutoMemOnly(event)" title="🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요" aria-disabled="true">${mem ? '✅ 외움' : '⬜ 외움'}</button>
+          <button class="mem-action-btn${mem ? ' done' : ''}" onclick="notifyAutoMemOnly(event)" title="🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요" data-readonly="true">${mem ? '✅ 외움' : '⬜ 외움'}</button>
           <button class="exam-card-btn" onclick="openExamForCard(event,${i})" title="이 스크립트로 말하기 검사">🎯 검사</button>
           <button class="edit-btn" onclick="openEdit(event,${i})">✏️ 수정</button>
           <button class="del-btn" onclick="deleteScript(event,${i})">🗑 삭제</button>
