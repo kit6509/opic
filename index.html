@@ -200,6 +200,10 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 .exam-mark-btn{flex:1;min-height:46px;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid rgba(34,197,94,.6);background:rgba(34,197,94,.16);color:#86efac;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .15s}
 .exam-mark-btn:active{transform:scale(.98)}
 .exam-mem-done{flex:1;text-align:center;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.08);color:#86efac;font-size:13px;font-weight:700}
+.exam-auto-note{flex:1;text-align:center;padding:11px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:800;line-height:1.45}
+.exam-auto-note.ok{border:1px solid rgba(34,197,94,.45);background:rgba(34,197,94,.12);color:#86efac}
+.exam-auto-note.off{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.10);color:#fcd34d}
+.mem-btn,.mem-action-btn{cursor:pointer}
 .mode-chip{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);line-height:1.3}
 .mode-chip.ai{background:rgba(108,99,255,.16);border-color:var(--accent);color:#cfcaff}
 .mini-btn{min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s}
@@ -780,9 +784,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v15';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v15';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v15';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v16';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v16';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v16';
 }
 
 // Render
@@ -794,7 +798,7 @@ function renderCards() {
 
   if (!vis.length) {
     const msg = memFilter === 'done'
-      ? '아직 외운 주제가 없어요.<br>카드의 ⬜ 를 눌러 외움 체크를 해보세요.'
+      ? '아직 외운 주제가 없어요.<br>🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요.'
       : (memFilter === 'todo' ? '모든 주제를 외웠어요! 🎉' : '조건에 맞는 주제가 없어요.');
     grid.innerHTML = `<div class="empty-state">${msg}</div>`;
   }
@@ -816,7 +820,7 @@ function renderCards() {
       <div class="card-header" onclick="toggleCard(${i})">
         <span class="card-num">${i + 1}</span>
         <span class="card-title">${escHtml(s.title)}</span>
-        <button class="mem-btn${mem ? ' done' : ''}" onclick="toggleMemorized(event,${i})" aria-label="외움 표시" title="외움 표시">${mem ? '✅' : '⬜'}</button>
+        <button class="mem-btn${mem ? ' done' : ''}" onclick="notifyAutoMemOnly(event)" aria-label="외움 상태 (검사 85점 이상 자동)" title="🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요" aria-disabled="true">${mem ? '✅' : '⬜'}</button>
         <span class="card-status"></span>
         <span class="card-chevron">⌄</span>
       </div>
@@ -842,7 +846,7 @@ function renderCards() {
           </div>
         </div>
         <div class="card-actions">
-          <button class="mem-action-btn${mem ? ' done' : ''}" onclick="toggleMemorized(event,${i})">${mem ? '✅ 외움' : '⬜ 외움'}</button>
+          <button class="mem-action-btn${mem ? ' done' : ''}" onclick="notifyAutoMemOnly(event)" title="🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요" aria-disabled="true">${mem ? '✅ 외움' : '⬜ 외움'}</button>
           <button class="exam-card-btn" onclick="openExamForCard(event,${i})" title="이 스크립트로 말하기 검사">🎯 검사</button>
           <button class="edit-btn" onclick="openEdit(event,${i})">✏️ 수정</button>
           <button class="del-btn" onclick="deleteScript(event,${i})">🗑 삭제</button>
@@ -877,27 +881,65 @@ function togglePeek(e, i) {
   renderCards();
 }
 
-function toggleMemorized(e, i) {
-  e.stopPropagation();
-  const key = scripts[i].title;
-  const nowMem = !memorized.has(key);
-  if (nowMem) { memorized.add(key); showToast('✅ 외움으로 체크했어요'); }
-  else { memorized.delete(key); }
-  saveMem();
+// 외움 체크는 말하기 검사 AI 점수(85점 기준)로만 자동 변경된다 — 수동 토글 금지
+const AUTO_MEM_THRESHOLD = 85;
 
-  if ((memFilter === 'todo' && nowMem) || (memFilter === 'done' && !nowMem)) {
+function notifyAutoMemOnly(e) {
+  if (e) e.stopPropagation();
+  showToast('🎯 검사에서 85점 이상 받으면 자동으로 외움 처리돼요');
+}
+
+function refreshCardMemorizedDom(i, mem) {
+  if ((memFilter === 'todo' && mem) || (memFilter === 'done' && !mem)) {
     renderCards();
     return;
   }
   const card = document.querySelector(`.card[data-idx="${i}"]`);
   if (card) {
-    card.classList.toggle('memorized', nowMem);
+    card.classList.toggle('memorized', mem);
     const mb = card.querySelector('.mem-btn');
-    if (mb) { mb.classList.toggle('done', nowMem); mb.textContent = nowMem ? '✅' : '⬜'; }
+    if (mb) { mb.classList.toggle('done', mem); mb.textContent = mem ? '✅' : '⬜'; }
     const ab = card.querySelector('.mem-action-btn');
-    if (ab) { ab.classList.toggle('done', nowMem); ab.textContent = nowMem ? '✅ 외움' : '⬜ 외움'; }
+    if (ab) { ab.classList.toggle('done', mem); ab.textContent = mem ? '✅ 외움' : '⬜ 외움'; }
   }
   refreshHeader();
+}
+
+function applyAutoMemorized(idx, score) {
+  const s = scripts[idx];
+  if (!s) return null;
+  const key = s.title;
+  const wasMem = memorized.has(key);
+  let nowMem = wasMem;
+  let kind = '';
+  let message = '';
+  if (score >= AUTO_MEM_THRESHOLD) {
+    if (!wasMem) {
+      memorized.add(key);
+      saveMem();
+      nowMem = true;
+      kind = 'added';
+      message = '🎉 85점 이상이라 자동으로 외움 체크했어요';
+    } else {
+      kind = 'kept';
+      message = '✅ 85점 이상 · 외움 유지';
+    }
+  } else {
+    if (wasMem) {
+      memorized.delete(key);
+      saveMem();
+      nowMem = false;
+      kind = 'removed';
+      message = '85점 미만이라 외움 체크를 해제했어요';
+    } else {
+      kind = 'todo';
+      message = '85점 미만이라 아직 미암기 상태예요';
+    }
+  }
+  if (kind === 'added' || kind === 'removed') refreshCardMemorizedDom(idx, nowMem);
+  refreshExamScopeChips();
+  showToast(message);
+  return { nowMem, kind, message };
 }
 
 // Playback handlers
@@ -2046,47 +2088,23 @@ async function gradeExam() {
   micBtn.disabled = false;
 
   let html = '';
-  if (aiResult) html = renderEvalCard(aiResult) + renderExamMarkRow();
-  else html = '<div class="eval-error">⚠️ AI 평가 실패: ' + escHtml(aiError) + '</div>';
+  if (aiResult) {
+    // 85점 기준 자동 외움 체크/해제 (외움 랜덤 검사 중 해제되어도 현재 결과 화면을 그대로 유지)
+    const autoOutcome = applyAutoMemorized(exam.idx, aiResult.score);
+    html = renderEvalCard(aiResult) + renderExamAutoRow(autoOutcome);
+  } else {
+    html = '<div class="eval-error">⚠️ AI 평가 실패: ' + escHtml(aiError) + '</div>';
+  }
 
   const res = document.getElementById('examResult');
   res.innerHTML = html;
   try { res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
 }
 
-function renderExamMarkRow() {
-  const s = scripts[exam.idx];
-  if (!s) return '';
-  if (memorized.has(s.title)) {
-    return '<div class="exam-mark-row" id="examMarkRow"><span class="exam-mem-done">✅ 이미 외움 처리된 스크립트예요</span></div>';
-  }
-  return '<div class="exam-mark-row" id="examMarkRow"><button class="exam-mark-btn" id="examMarkMemBtn" onclick="markExamMemorized()">✅ 외움으로 표시</button></div>';
-}
-
-function markExamMemorized() {
-  const s = scripts[exam.idx];
-  if (!s) return;
-  const key = s.title;
-  if (memorized.has(key)) return;
-  memorized.add(key);
-  saveMem();
-  showToast('✅ 외움으로 체크했어요');
-  if (memFilter === 'todo') {
-    renderCards();
-  } else {
-    const card = document.querySelector(`.card[data-idx="${exam.idx}"]`);
-    if (card) {
-      card.classList.add('memorized');
-      const mb = card.querySelector('.mem-btn');
-      if (mb) { mb.classList.add('done'); mb.textContent = '✅'; }
-      const ab = card.querySelector('.mem-action-btn');
-      if (ab) { ab.classList.add('done'); ab.textContent = '✅ 외움'; }
-    }
-    refreshHeader();
-  }
-  const row = document.getElementById('examMarkRow');
-  if (row) row.outerHTML = '<div class="exam-mark-row" id="examMarkRow"><span class="exam-mem-done">✅ 외움으로 표시했어요</span></div>';
-  refreshExamScopeChips();
+function renderExamAutoRow(outcome) {
+  if (!outcome) return '';
+  const cls = outcome.nowMem ? 'ok' : 'off';
+  return '<div class="exam-mark-row" id="examMarkRow"><div class="exam-auto-note ' + cls + '" id="examAutoNote">' + escHtml(outcome.message) + '</div></div>';
 }
 
 // --- AI settings modal ---
