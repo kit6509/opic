@@ -57,12 +57,6 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 
 .speed-row{display:flex;align-items:center;gap:8px}
 .speed-label{font-size:12px;color:var(--txt3);white-space:nowrap;min-width:48px}
-.voice-row{display:flex;align-items:center;gap:8px}
-.voice-select{flex:1 1 auto;min-width:0;min-height:36px;padding:6px 26px 6px 10px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;line-height:1.3;cursor:pointer;appearance:none;-webkit-appearance:none;-moz-appearance:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%23a0a0a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');background-repeat:no-repeat;background-position:right 9px center}
-.voice-select:focus{outline:none;border-color:var(--accent)}
-.voice-select option{background:var(--bg2);color:var(--txt)}
-.voice-test{flex:0 0 auto;min-height:36px;padding:0 11px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt);border-radius:var(--radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s}
-.voice-test:active{transform:scale(.97);background:var(--bg4)}
 .speed-btns{display:flex;gap:6px;flex:1}
 .speed-btn{flex:1;min-height:36px;padding:6px 0;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit}
 .speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -357,13 +351,6 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <button class="speed-btn" data-speed="1.0">1.0×</button>
     </div>
   </div>
-  <div class="voice-row">
-    <span class="speed-label">영어 목소리</span>
-    <select class="voice-select" id="voiceSelect" aria-label="영어 목소리 선택" title="영어로 읽어 주는 목소리">
-      <option value="">자동 (기본 영어)</option>
-    </select>
-    <button class="voice-test" id="voiceTestBtn" aria-label="선택한 목소리로 듣기" title="선택한 목소리로 테스트">🔊 테스트</button>
-  </div>
   <div class="global-row">
     <button class="global-btn stop-all-btn" id="stopAllBtn">⏹ 전체 정지</button>
     <button class="global-btn add-btn" id="openAddBtn">＋ 스크립트 추가</button>
@@ -584,76 +571,70 @@ function escHtml(t) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// Voice: 선택한 영어 목소리 저장·복원
-const LS_VOICE = 'opic_voice_uri';
-const EN_REGION = {
-  'en-us': '미국', 'en-gb': '영국', 'en-au': '호주', 'en-ca': '캐나다', 'en-in': '인도',
-  'en-ie': '아일랜드', 'en-nz': '뉴질랜드', 'en-za': '남아공', 'en-sg': '싱가포르',
-  'en-ph': '필리핀', 'en-hk': '홍콩', 'en-ng': '나이지리아', 'en-ke': '케냐',
-  'en-tz': '탄자니아', 'en-jm': '자메이카', 'en-gh': '가나', 'en-pk': '파키스탄'
-};
-let savedVoiceURI = '';
-try { savedVoiceURI = localStorage.getItem(LS_VOICE) || ''; } catch (e) { savedVoiceURI = ''; }
-let voiceSig = null;
+// Voice: 미국식 여성 목소리를 자동으로 고정 (선택 UI 없음)
+const US_FEMALE_PREFERRED = [
+  'google us english', 'microsoft aria', 'microsoft jenny', 'microsoft ava',
+  'samantha', 'ava', 'allison', 'nicky', 'microsoft zira', 'victoria'
+];
+const US_FEMALE_ANDROID_IDS = ['en-us-x-sfg', 'en-us-x-tpf', 'en-us-x-iob'];
+const MALE_HINTS = ['male', 'david', 'mark', 'alex', 'daniel', 'fred', 'guy', 'iom', 'tpd', 'rjs'];
 
-function isEnVoice(v) {
-  const lang = String((v && v.lang) || '').replace(/_/g, '-').toLowerCase();
-  return lang.indexOf('en') === 0;
+function voiceLang(v) {
+  return String((v && v.lang) || '').replace(/_/g, '-').toLowerCase();
 }
-function englishVoices() {
-  let list = [];
-  try { list = (synth && synth.getVoices) ? (synth.getVoices() || []) : []; } catch (e) { list = []; }
-  return list.filter(isEnVoice);
+function voiceKey(v) {
+  return (String((v && v.name) || '') + ' ' + String((v && v.voiceURI) || '')).toLowerCase();
 }
-function voiceLabel(v) {
-  const lang = String(v.lang || '').replace(/_/g, '-');
-  const region = EN_REGION[lang.toLowerCase()] || lang || '영어';
-  // 지역을 앞에 두어 좁은 화면에서 이름이 잘려도 지역은 항상 보이게 한다
-  return region + ' · ' + (v.name || lang || 'English');
+function isUSVoice(v) {
+  return voiceLang(v) === 'en-us';
 }
-function findSavedVoice() {
-  if (!savedVoiceURI) return null;
-  return englishVoices().find(v => v.voiceURI === savedVoiceURI) || null;
+// 'female' 안의 'male'을 남성으로 오인하지 않도록 먼저 제거하고 본다
+function isMaleVoice(v) {
+  const k = voiceKey(v).replace(/female/g, '');
+  return MALE_HINTS.some(h => k.indexOf(h) !== -1);
 }
-function populateVoiceSelect() {
-  const sel = document.getElementById('voiceSelect');
-  if (!sel) return;
-  const vs = englishVoices();
-  const sig = vs.map(v => v.voiceURI + '|' + v.name + '|' + v.lang).join('\n');
-  if (sig === voiceSig) return;
-  voiceSig = sig;
-  const seen = Object.create(null);
-  const opts = ['<option value="">자동 (기본 영어)</option>'];
-  vs.forEach(v => {
-    let label = voiceLabel(v);
-    if (seen[label]) { seen[label] += 1; label += ' (' + seen[label] + ')'; }
-    else seen[label] = 1;
-    opts.push('<option value="' + escHtml(v.voiceURI) + '">' + escHtml(label) + '</option>');
-  });
-  if (!vs.length) opts.push('<option value="" disabled>목소리 목록 불러오는 중…</option>');
-  sel.innerHTML = opts.join('');
-  const hasSaved = !!savedVoiceURI && vs.some(v => v.voiceURI === savedVoiceURI);
-  sel.value = hasSaved ? savedVoiceURI : '';
-}
-function refreshVoiceListSoon() {
-  populateVoiceSelect();
-  [120, 400, 1200].forEach(ms => setTimeout(populateVoiceSelect, ms));
+function isFemaleVoice(v) {
+  if (isMaleVoice(v)) return false;
+  const k = voiceKey(v);
+  return /female|woman|girl|zira|samantha|ava|allison|nicky|victoria|aria|jenny|susan|siri|karen|moira|tessa|serena/.test(k);
 }
 
-// Voice: pick best English voice (선택한 목소리 우선)
-function getBestVoice() {
-  const chosen = findSavedVoice();
-  if (chosen) return chosen;
-  const voices = synth.getVoices();
-  const preferred = [
-    'Google US English', 'Samantha', 'Alex', 'Karen', 'Daniel',
-    'Microsoft Zira', 'Microsoft David', 'en-US', 'en_US'
-  ];
-  for (const name of preferred) {
-    const v = voices.find(v => v.name.includes(name) || v.lang === name);
-    if (v) return v;
+// 기기 목록에서 '미국식 + 여성'을 우선순위대로 고른다. 못 찾으면 null.
+// (list를 넘기지 않으면 실제 기기 목소리 목록을 쓴다 — 검증용 인자)
+function getBestVoice(list) {
+  let voices = [];
+  if (Array.isArray(list)) {
+    voices = list;
+  } else {
+    try { voices = (synth && synth.getVoices) ? (synth.getVoices() || []) : []; } catch (e) { voices = []; }
   }
-  return voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0];
+
+  const us = voices.filter(isUSVoice);
+
+  // 1) 자연스러운 미국식 여성 목소리 (이름·URI 기준)
+  for (const want of US_FEMALE_PREFERRED) {
+    const hit = us.find(v => !isMaleVoice(v) && voiceKey(v).indexOf(want) !== -1);
+    if (hit) return hit;
+  }
+
+  // 2) Android Google TTS 미국 여성 음성 ID (network 음질 우선, 그다음 local)
+  for (const id of US_FEMALE_ANDROID_IDS) {
+    const cands = us.filter(v => !isMaleVoice(v) && voiceKey(v).indexOf(id) !== -1);
+    if (cands.length) {
+      return cands.find(v => /network/.test(voiceKey(v)))
+        || cands.find(v => /local/.test(voiceKey(v)))
+        || cands[0];
+    }
+  }
+
+  // 3) 남성 표시가 없는 미국 목소리 (여성 표시가 있으면 그쪽 우선)
+  const usNonMale = us.filter(v => !isMaleVoice(v));
+  if (usNonMale.length) return usNonMale.find(isFemaleVoice) || usNonMale[0];
+
+  // 4) 미국 목소리 아무거나 → 영어 여성/비남성 → 첫 목소리
+  if (us.length) return us[0];
+  const en = voices.filter(v => voiceLang(v).indexOf('en') === 0);
+  return en.find(v => !isMaleVoice(v)) || en[0] || voices[0] || null;
 }
 
 // TTS
@@ -693,6 +674,7 @@ function speak(idx) {
     if (utter !== myUtter || currentIdx !== idx || !isPlaying) return;
     const v = getBestVoice();
     if (v) { myUtter.voice = v; myUtter.lang = v.lang || 'en-US'; }
+    else { myUtter.lang = 'en-US'; } // 목록이 비어 있는 WebView 등: 최소한 미국식 영어로
     synth.speak(myUtter);
     startProgressBar(idx);
   };
@@ -864,9 +846,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v22';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v22';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v22';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v23';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v23';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v23';
 }
 
 // Render
@@ -1162,51 +1144,6 @@ document.getElementById('speedBtns').addEventListener('click', e => {
     if (idx >= 0) speak(idx);
   }
 });
-
-// 영어 목소리 선택
-const voiceSelectEl = document.getElementById('voiceSelect');
-if (voiceSelectEl) {
-  voiceSelectEl.addEventListener('change', e => {
-    savedVoiceURI = e.target.value || '';
-    try {
-      if (savedVoiceURI) localStorage.setItem(LS_VOICE, savedVoiceURI);
-      else localStorage.removeItem(LS_VOICE);
-    } catch (err) {}
-    if (isPlaying) {
-      const idx = currentIdx;
-      stopAll(false);
-      if (idx >= 0) speak(idx);
-    }
-  });
-}
-const voiceTestEl = document.getElementById('voiceTestBtn');
-if (voiceTestEl) {
-  voiceTestEl.addEventListener('click', () => {
-    if (!synth) return;
-    if (isPlaying) stopAll(true);
-    const run = () => {
-      const v = getBestVoice();
-      const sample = new SpeechSynthesisUtterance('Hello. This is how I will read your script. Let us practice together.');
-      if (v) { sample.voice = v; sample.lang = v.lang || 'en-US'; }
-      else sample.lang = 'en-US';
-      sample.rate = speed;
-      sample.pitch = 1.05;
-      synth.cancel();
-      setTimeout(() => { try { synth.speak(sample); } catch (err) {} }, 80);
-    };
-    if (synth.getVoices().length === 0) {
-      synth.addEventListener('voiceschanged', run, { once: true });
-      setTimeout(run, 800);
-    } else {
-      run();
-    }
-  });
-}
-
-if (synth && synth.addEventListener) {
-  synth.addEventListener('voiceschanged', populateVoiceSelect);
-}
-
 
 document.getElementById('searchInput').addEventListener('input', e => {
   searchQ = e.target.value;
@@ -2474,8 +2411,8 @@ loadScripts();
 loadMemorized();
 updateSubtitle();
 renderCards();
-if (synth) synth.getVoices(); // warm up
-refreshVoiceListSoon();
+if (synth) synth.getVoices(); // warm up: 목소리 목록을 미리 받아 첫 재생부터 미국식 여성 목소리가 잡히게 한다
+try { localStorage.removeItem('opic_voice_uri'); } catch (e) {} // v22의 목소리 선택값 정리(이제 쓰지 않음)
 // 뒤로가기 대비: 현재 엔트리를 루트로 정리하고 가드 엔트리를 하나 쌓아 둔다
 // (모달이 열린 상태로 새로고침되면 모든 모달이 닫힌 기본 화면이므로 상태도 초기화)
 try { history.replaceState({ opicRoot: true }, ''); } catch (e) {}
