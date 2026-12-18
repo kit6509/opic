@@ -608,7 +608,8 @@ function englishVoices() {
 function voiceLabel(v) {
   const lang = String(v.lang || '').replace(/_/g, '-');
   const region = EN_REGION[lang.toLowerCase()] || lang || '영어';
-  return (v.name || lang || 'English') + ' · ' + region;
+  // 지역을 앞에 두어 좁은 화면에서 이름이 잘려도 지역은 항상 보이게 한다
+  return region + ' · ' + (v.name || lang || 'English');
 }
 function findSavedVoice() {
   if (!savedVoiceURI) return null;
