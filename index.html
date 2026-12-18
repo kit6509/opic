@@ -631,10 +631,10 @@ function getBestVoice(list) {
   const usNonMale = us.filter(v => !isMaleVoice(v));
   if (usNonMale.length) return usNonMale.find(isFemaleVoice) || usNonMale[0];
 
-  // 4) 미국 목소리 아무거나 → 영어 여성/비남성 → 첫 목소리
-  if (us.length) return us[0];
+  // 4) 영어 여성/비남성 → 미국 목소리 아무거나 → 기기의 첫 목소리
+  //    (남성 미국 음성과 여성 비미국 음성만 남은 기기에서는 '여성' 쪽을 택한다)
   const en = voices.filter(v => voiceLang(v).indexOf('en') === 0);
-  return en.find(v => !isMaleVoice(v)) || en[0] || voices[0] || null;
+  return en.find(v => !isMaleVoice(v)) || us[0] || en[0] || voices[0] || null;
 }
 
 // TTS

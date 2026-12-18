@@ -16,7 +16,7 @@ OPIc 영어 스피킹 스크립트 암기용 웹앱입니다. 70개 주제의 �
 ## 🔊 미국식 여성 목소리 자동 고정 (v23)
 
 - 목소리 선택창은 없습니다. 재생 속도 줄 아래에 있던 `영어 목소리` 상자와 `🔊 테스트` 버튼은 v23에서 제거했고, v22에서 저장하던 `localStorage('opic_voice_uri')` 값도 더 이상 읽지 않고 앱 시작 시 정리합니다.
-- 모든 발화(카드 재생·연속 재생·반복)에 앱이 기기 목소리 목록에서 **미국식 여성 목소리**를 자동으로 골라 씁니다. 우선순위는 ① `Google US English`·`Microsoft Aria`·`Microsoft Jenny`·`Microsoft Ava`·`Samantha`·`Ava`·`Allison`·`Nicky`·`Microsoft Zira`·`Victoria` 같은 자연스러운 미국 여성 음성 ② Android Google TTS 미국 여성 음성 ID(`en-us-x-sfg`·`en-us-x-tpf`·`en-us-x-iob`, `-network` 음질 우선) ③ 이름·URI에 여성 표시가 있거나 남성 표시가 없는 `en-US` 목소리 ④ 그래도 없으면 `en-US` 아무 목소리 → 영어 여성/비남성 → 기기의 첫 목소리 순서입니다.
+- 모든 발화(카드 재생·연속 재생·반복)에 앱이 기기 목소리 목록에서 **미국식 여성 목소리**를 자동으로 골라 씁니다. 우선순위는 ① `Google US English`·`Microsoft Aria`·`Microsoft Jenny`·`Microsoft Ava`·`Samantha`·`Ava`·`Allison`·`Nicky`·`Microsoft Zira`·`Victoria` 같은 자연스러운 미국 여성 음성 ② Android Google TTS 미국 여성 음성 ID(`en-us-x-sfg`·`en-us-x-tpf`·`en-us-x-iob`, `-network` 음질 우선) ③ 이름·URI에 여성 표시가 있거나 남성 표시가 없는 `en-US` 목소리 ④ 그래도 없으면 영어 여성/비남성 목소리 → `en-US` 아무 목소리 → 기기의 첫 목소리 순서입니다(남성 미국 음성만 남은 기기에서는 여성 쪽을 택함).
 - `Alex`·`Daniel`·`David`·`Mark`·`Male`·`en-us-x-iom`·`en-us-x-tpd` 같은 남성 음성은 후보에서 제외합니다(`female` 안의 `male` 문자열은 남성으로 보지 않음).
 - 골라진 목소리의 `lang`(보통 `en-US`)을 발화에 함께 지정하고, 목소리 목록이 비어 있는 WebView처럼 고를 것이 없을 때도 `lang`은 `en-US`로 둡니다.
 - 목소리 목록은 앱 시작 시 `getVoices()`로 미리 받아 두고, 첫 재생 때 아직 목록이 비어 있으면 `voiceschanged`(그리고 0.8초 지연) 뒤에 다시 골라 발화합니다. 미국식 여성 음성이 하나도 없는 기기(예: 삼성 TTS만 있는 폰)에서는 그 기기의 기본 영어 목소리로 읽습니다 — 목소리 목록 자체를 늘리려면 폰 **설정 → 일반 → 텍스트 음성 변환 → 기본 엔진**을 **Google 음성 인식 및 합성**으로 두면 됩니다.
