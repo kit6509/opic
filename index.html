@@ -57,6 +57,12 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 
 .speed-row{display:flex;align-items:center;gap:8px}
 .speed-label{font-size:12px;color:var(--txt3);white-space:nowrap;min-width:48px}
+.voice-row{display:flex;align-items:center;gap:8px}
+.voice-select{flex:1 1 auto;min-width:0;min-height:36px;padding:6px 26px 6px 10px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;line-height:1.3;cursor:pointer;appearance:none;-webkit-appearance:none;-moz-appearance:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%23a0a0a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');background-repeat:no-repeat;background-position:right 9px center}
+.voice-select:focus{outline:none;border-color:var(--accent)}
+.voice-select option{background:var(--bg2);color:var(--txt)}
+.voice-test{flex:0 0 auto;min-height:36px;padding:0 11px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt);border-radius:var(--radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s}
+.voice-test:active{transform:scale(.97);background:var(--bg4)}
 .speed-btns{display:flex;gap:6px;flex:1}
 .speed-btn{flex:1;min-height:36px;padding:6px 0;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt2);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit}
 .speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -351,6 +357,13 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
       <button class="speed-btn" data-speed="1.0">1.0×</button>
     </div>
   </div>
+  <div class="voice-row">
+    <span class="speed-label">영어 목소리</span>
+    <select class="voice-select" id="voiceSelect" aria-label="영어 목소리 선택" title="영어로 읽어 주는 목소리">
+      <option value="">자동 (기본 영어)</option>
+    </select>
+    <button class="voice-test" id="voiceTestBtn" aria-label="선택한 목소리로 듣기" title="선택한 목소리로 테스트">🔊 테스트</button>
+  </div>
   <div class="global-row">
     <button class="global-btn stop-all-btn" id="stopAllBtn">⏹ 전체 정지</button>
     <button class="global-btn add-btn" id="openAddBtn">＋ 스크립트 추가</button>
@@ -571,8 +584,65 @@ function escHtml(t) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// Voice: pick best English voice
+// Voice: 선택한 영어 목소리 저장·복원
+const LS_VOICE = 'opic_voice_uri';
+const EN_REGION = {
+  'en-us': '미국', 'en-gb': '영국', 'en-au': '호주', 'en-ca': '캐나다', 'en-in': '인도',
+  'en-ie': '아일랜드', 'en-nz': '뉴질랜드', 'en-za': '남아공', 'en-sg': '싱가포르',
+  'en-ph': '필리핀', 'en-hk': '홍콩', 'en-ng': '나이지리아', 'en-ke': '케냐',
+  'en-tz': '탄자니아', 'en-jm': '자메이카', 'en-gh': '가나', 'en-pk': '파키스탄'
+};
+let savedVoiceURI = '';
+try { savedVoiceURI = localStorage.getItem(LS_VOICE) || ''; } catch (e) { savedVoiceURI = ''; }
+let voiceSig = null;
+
+function isEnVoice(v) {
+  const lang = String((v && v.lang) || '').replace(/_/g, '-').toLowerCase();
+  return lang.indexOf('en') === 0;
+}
+function englishVoices() {
+  let list = [];
+  try { list = (synth && synth.getVoices) ? (synth.getVoices() || []) : []; } catch (e) { list = []; }
+  return list.filter(isEnVoice);
+}
+function voiceLabel(v) {
+  const lang = String(v.lang || '').replace(/_/g, '-');
+  const region = EN_REGION[lang.toLowerCase()] || lang || '영어';
+  return (v.name || lang || 'English') + ' · ' + region;
+}
+function findSavedVoice() {
+  if (!savedVoiceURI) return null;
+  return englishVoices().find(v => v.voiceURI === savedVoiceURI) || null;
+}
+function populateVoiceSelect() {
+  const sel = document.getElementById('voiceSelect');
+  if (!sel) return;
+  const vs = englishVoices();
+  const sig = vs.map(v => v.voiceURI + '|' + v.name + '|' + v.lang).join('\n');
+  if (sig === voiceSig) return;
+  voiceSig = sig;
+  const seen = Object.create(null);
+  const opts = ['<option value="">자동 (기본 영어)</option>'];
+  vs.forEach(v => {
+    let label = voiceLabel(v);
+    if (seen[label]) { seen[label] += 1; label += ' (' + seen[label] + ')'; }
+    else seen[label] = 1;
+    opts.push('<option value="' + escHtml(v.voiceURI) + '">' + escHtml(label) + '</option>');
+  });
+  if (!vs.length) opts.push('<option value="" disabled>목소리 목록 불러오는 중…</option>');
+  sel.innerHTML = opts.join('');
+  const hasSaved = !!savedVoiceURI && vs.some(v => v.voiceURI === savedVoiceURI);
+  sel.value = hasSaved ? savedVoiceURI : '';
+}
+function refreshVoiceListSoon() {
+  populateVoiceSelect();
+  [120, 400, 1200].forEach(ms => setTimeout(populateVoiceSelect, ms));
+}
+
+// Voice: pick best English voice (선택한 목소리 우선)
 function getBestVoice() {
+  const chosen = findSavedVoice();
+  if (chosen) return chosen;
   const voices = synth.getVoices();
   const preferred = [
     'Google US English', 'Samantha', 'Alex', 'Karen', 'Daniel',
@@ -621,7 +691,7 @@ function speak(idx) {
     started = true;
     if (utter !== myUtter || currentIdx !== idx || !isPlaying) return;
     const v = getBestVoice();
-    if (v) myUtter.voice = v;
+    if (v) { myUtter.voice = v; myUtter.lang = v.lang || 'en-US'; }
     synth.speak(myUtter);
     startProgressBar(idx);
   };
@@ -793,9 +863,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v21';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v21';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v21';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v22';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v22';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v22';
 }
 
 // Render
@@ -1091,6 +1161,51 @@ document.getElementById('speedBtns').addEventListener('click', e => {
     if (idx >= 0) speak(idx);
   }
 });
+
+// 영어 목소리 선택
+const voiceSelectEl = document.getElementById('voiceSelect');
+if (voiceSelectEl) {
+  voiceSelectEl.addEventListener('change', e => {
+    savedVoiceURI = e.target.value || '';
+    try {
+      if (savedVoiceURI) localStorage.setItem(LS_VOICE, savedVoiceURI);
+      else localStorage.removeItem(LS_VOICE);
+    } catch (err) {}
+    if (isPlaying) {
+      const idx = currentIdx;
+      stopAll(false);
+      if (idx >= 0) speak(idx);
+    }
+  });
+}
+const voiceTestEl = document.getElementById('voiceTestBtn');
+if (voiceTestEl) {
+  voiceTestEl.addEventListener('click', () => {
+    if (!synth) return;
+    if (isPlaying) stopAll(true);
+    const run = () => {
+      const v = getBestVoice();
+      const sample = new SpeechSynthesisUtterance('Hello. This is how I will read your script. Let us practice together.');
+      if (v) { sample.voice = v; sample.lang = v.lang || 'en-US'; }
+      else sample.lang = 'en-US';
+      sample.rate = speed;
+      sample.pitch = 1.05;
+      synth.cancel();
+      setTimeout(() => { try { synth.speak(sample); } catch (err) {} }, 80);
+    };
+    if (synth.getVoices().length === 0) {
+      synth.addEventListener('voiceschanged', run, { once: true });
+      setTimeout(run, 800);
+    } else {
+      run();
+    }
+  });
+}
+
+if (synth && synth.addEventListener) {
+  synth.addEventListener('voiceschanged', populateVoiceSelect);
+}
+
 
 document.getElementById('searchInput').addEventListener('input', e => {
   searchQ = e.target.value;
@@ -2359,6 +2474,7 @@ loadMemorized();
 updateSubtitle();
 renderCards();
 if (synth) synth.getVoices(); // warm up
+refreshVoiceListSoon();
 // 뒤로가기 대비: 현재 엔트리를 루트로 정리하고 가드 엔트리를 하나 쌓아 둔다
 // (모달이 열린 상태로 새로고침되면 모든 모달이 닫힌 기본 화면이므로 상태도 초기화)
 try { history.replaceState({ opicRoot: true }, ''); } catch (e) {}

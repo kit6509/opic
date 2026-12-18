@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opic-v21';
+const CACHE_NAME = 'opic-v22';
 const ASSETS = [
   './',
   './index.html',
