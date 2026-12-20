@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opic-v24';
+const CACHE_NAME = 'opic-v25';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// ?sync=...·?v=24 같은 쿼리가 붙은 내비게이션도 항상 ./index.html 하나로 캐시하고
+// ?sync=...·?v=25 같은 쿼리가 붙은 내비게이션도 항상 ./index.html 하나로 캐시하고
 // 오프라인일 때는 쿼리와 무관하게 그 index.html로 되돌린다.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;

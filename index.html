@@ -918,9 +918,9 @@ function refreshHeader() {
 function updateSubtitle() {
   const el = document.getElementById('subtitle');
   if (!el) return;
-  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v24';
-  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v24';
-  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v24';
+  if (viewMode === 'hide-en') el.textContent = '🇰🇷 해석만 보고 영어로 말해보세요 · 👁️ 살짝 보기로 확인 · v25';
+  else if (viewMode === 'hide-ko') el.textContent = '🇺🇸 영어만 보고 한국어 해석을 떠올려보세요 · 👁️ 살짝 보기로 확인 · v25';
+  else el.textContent = '스크립트를 탭해서 열고 재생하세요 · v25';
 }
 
 // Render
@@ -2165,6 +2165,9 @@ function startRecognition() {
   r.continuous = true;
   r.interimResults = true;
   r.maxAlternatives = 1;
+  let startedAt = Date.now();
+  let restarts = 0;
+  r.onstart = () => { startedAt = Date.now(); };
   r.onresult = ev => {
     if (exam.recognition !== r) return;
     let interim = '';
@@ -2193,15 +2196,25 @@ function startRecognition() {
     } else if (err === 'language-not-supported') {
       exam.recognitionDead = true;
       setExamHint('이 브라우저는 영어 음성 인식을 지원하지 않아요. 녹음은 계속 진행되니 말을 마친 뒤 AI 채점을 눌러 주세요.');
+    } else if (err === 'aborted' || err === 'no-speech') {
+      // 한 번이라도 재시작된 뒤 또 끊기면(Android 알림음·마이크 충돌 등) 무한 재시작을 멈춘다
+      if (restarts >= 1) exam.recognitionDead = true;
     }
   };
   r.onend = () => {
     if (exam.recognition !== r) return;
     if (exam.recording && !exam.wantStop && !exam.recognitionDead) {
+      // 2초 안에 끝나거나 이미 2번 재시작했으면 다시 시작하지 않는다(연속 '띠링띠링' 방지)
+      if (Date.now() - startedAt < 2000 || restarts >= 2) {
+        exam.recognitionDead = true;
+        return;
+      }
+      restarts++;
+      startedAt = Date.now();
       try { r.start(); } catch (e) {}
     }
   };
-  try { r.start(); return r; } catch (e) { return null; }
+  try { r.start(); startedAt = Date.now(); return r; } catch (e) { return null; }
 }
 
 async function startRecordingFlow() {
@@ -2254,16 +2267,30 @@ async function startRecordingFlow() {
   }
   if (!exam.recording || myToken !== exam.token) return;
 
-  exam.recognition = startRecognition();
-  if (!exam.recognition) {
-    if (!exam.mediaRecorder) {
-      setExamHint('이 브라우저는 마이크 녹음과 음성 인식을 지원하지 않아요. Chrome 또는 Safari 최신 버전에서 이용해 주세요.');
-    } else {
-      setExamHint('🎧 실시간 음성 인식은 지원되지 않지만 녹음은 계속돼요. 말을 마치고 ⏹ 녹음 끝 & AI 채점을 눌러 주세요.');
-    }
+  const isAndroid = /Android/i.test(navigator.userAgent || '');
+  const live = document.getElementById('examLive');
+  const liveLabel = live && live.querySelector('.exam-live-label');
+  const liveText = document.getElementById('examLiveText');
+  if (exam.mediaRecorder && isAndroid) {
+    // Android는 SpeechRecognition을 시작할 때마다 시스템 '띠링띠링' 소리가 나고 MediaRecorder와 마이크가 충돌해
+    // 끊임없이 재시작된다. 녹음만 하고 실시간 음성 인식은 아예 시작하지 않는다.
+    exam.recognition = null;
+    if (liveLabel) liveLabel.textContent = '🎙 녹음 중';
+    if (live) live.classList.remove('hidden');
+    if (liveText) liveText.textContent = '🎙 녹음 중이에요. 말을 마친 뒤 ⏹ 녹음 끝 & AI 채점을 눌러 주세요.';
   } else {
-    document.getElementById('examLive').classList.remove('hidden');
-    document.getElementById('examLiveText').innerHTML = '<span class="interim">듣는 중...</span>';
+    exam.recognition = startRecognition();
+    if (!exam.recognition) {
+      if (!exam.mediaRecorder) {
+        setExamHint('이 브라우저는 마이크 녹음과 음성 인식을 지원하지 않아요. Chrome 또는 Safari 최신 버전에서 이용해 주세요.');
+      } else {
+        setExamHint('🎧 실시간 음성 인식은 지원되지 않지만 녹음은 계속돼요. 말을 마치고 ⏹ 녹음 끝 & AI 채점을 눌러 주세요.');
+      }
+    } else {
+      if (liveLabel) liveLabel.textContent = '🎧 실시간 인식 (English)';
+      if (live) live.classList.remove('hidden');
+      if (liveText) liveText.innerHTML = '<span class="interim">듣는 중...</span>';
+    }
   }
 }
 
@@ -2327,6 +2354,12 @@ async function stopRecordingFlow() {
     exam.recognition = null;
     r.onresult = null; r.onerror = null; r.onend = null;
     try { r.stop(); } catch (e) {}
+  }
+  const live = document.getElementById('examLive');
+  const liveText = document.getElementById('examLiveText');
+  if (live && !live.classList.contains('hidden') && liveText && !exam.finalText.trim()) {
+    live.classList.add('hidden');
+    liveText.innerHTML = '';
   }
   if (exam.stream) { stopStreamTracks(exam.stream); exam.stream = null; }
   await gradeExam();
